@@ -57,6 +57,13 @@ Zugangscode oder QR-Code.
 <img src="docs/screenshots/ir.png" alt="IR-Fernbedienung" width="220">
 </p>
 
+Die **Web-Ansicht** zeigt dieselben Messwerte live im Browser des PCs (WLAN-Namen und
+Gerätenamen im Bild unkenntlich gemacht):
+
+<p align="center">
+<img src="docs/screenshots/web-ansicht.png" alt="Web-Ansicht im Browser: WLAN, GPS, Magnetfeld, Höhe, Schall, Bluetooth, Mobilfunk, NFC" width="900">
+</p>
+
 ## Grundsätze
 
 - Alles bleibt auf dem Gerät. Die Web-Ansicht ist standardmäßig aus; Netz-Daten

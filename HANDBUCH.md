@@ -143,6 +143,8 @@ und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
 
 ## 5. Web-Ansicht
 
+<p align="center"><img src="docs/screenshots/web-ansicht.png" alt="Web-Ansicht" width="800"></p>
+
 1. Menü ⋮ → **Web-Ansicht** → **Einschalten**.
 2. Im Dialog stehen Adresse mit Zugangscode und ein QR-Code. Im Browser eines
    Rechners im **selben WLAN** öffnen (oder QR-Code abfotografieren).
