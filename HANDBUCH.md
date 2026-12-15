@@ -1,0 +1,132 @@
+<p align="center"><img src="docs/icon.png" alt="reFunkZero" width="96"></p>
+
+# reFunkZero – Handbuch (Version 0.0.1)
+
+## 1. Installation und Berechtigungen
+
+1. APK bauen (siehe [README](README.md)) und per `adb install -r` aufs Handy bringen,
+   oder auf dem Handy „Installation aus unbekannten Quellen“ erlauben.
+2. Beim ersten Start fragt Android nach Berechtigungen. Wofür sie da sind:
+
+| Berechtigung | Wofür |
+|---|---|
+| Standort | Android verlangt sie für WLAN-, BLE- und Mobilfunk-Scans und für GPS |
+| Kamera | IR-Kamera-Vorschau (kein Speichern) |
+| Mikrofon | Schallpegel und Frequenzbild (keine Aufnahme) |
+| Speicher | CSV-/KML-Export |
+| NFC, IR, Bluetooth, WLAN | die jeweiligen Tabs |
+| Internet | nur für die Web-Ansicht im Heimnetz und den DNS-Log |
+
+Standort, NFC und Bluetooth müssen in den Android-Einstellungen eingeschaltet
+sein, sonst bleibt der jeweilige Tab leer.
+
+## 2. Bedienung
+
+Oben die Tab-Leiste (WLAN … Sensor), rechts oben das Menü ⋮ mit **Web-Ansicht**
+und der Export-Knopf. Im Querformat wandern die Bedienelemente nach links, die
+Grafik nach rechts; die Leisten blenden sich nach einigen Sekunden aus und
+kommen über den runden Knopf unten rechts zurück. Gemessen wird nur im
+gerade offenen Tab.
+
+## 3. Die Tabs
+
+### WLAN
+Liste aller Netze mit dBm, Kanal, Frequenz und Band, darunter ein Kanalgraph.
+Der **WLAN-Wächter** meldet auffällige Änderungen. Nützlich, um den besten Kanal
+für den eigenen Router zu finden.
+
+### GPS
+Himmelsansicht der Satelliten (Norden oben), Zahl der sichtbaren und der im Fix
+genutzten Satelliten. Drinnen gibt es meist keinen Fix, das ist normal.
+
+### NFC
+Tag ans Handy-Rückteil halten: Typ, UID und NDEF-Inhalt werden angezeigt, ein
+Verlauf merkt sich die letzten Tags.
+- **Schreiben** geht nur bei NTAG/Ultralight-Tags, vorhandene Daten werden nur
+  mit gesetzter Überschreiben-Checkbox ersetzt.
+- MIFARE Classic wird nie formatiert, es wird kein Schreibschutz gesetzt.
+- Bankkarten werden nicht ausgelesen, es werden keine Befehle an Karten gesendet.
+
+### BLE
+Radar der Bluetooth-LE-Geräte in der Nähe nach Signalstärke (nah/fern). Bekannte
+Tracker-Typen werden markiert. Es werden keine Geräte gekoppelt oder verbunden.
+
+### Mobil
+Aktuelle Mobilfunk-Technik und Signalstärke samt Nachbarzellen. Zell-Kennungen
+werden bewusst nicht angezeigt.
+
+### Netz
+Vier Ansichten:
+- **Jetzt** – aktive Verbindungen mit App-Namen und Ziel.
+- **Pro App** – dieselben Verbindungen nach App gruppiert.
+- **Log** – Verlauf auch beendeter Verbindungen. Namen-Schalter (Rückwärts-DNS)
+  ist optional und standardmäßig aus.
+- **DNS** – Namensanfragen mitschreiben. Dafür „DNS-Log starten“ antippen, den
+  Erklärdialog mit „Weiter“ bestätigen und die VPN-Anfrage von Android erlauben
+  (Schlüssel-Symbol in der Statusleiste = läuft). Nur DNS-Verkehr läuft durch den
+  lokalen VPN, alles andere nicht. Mit **Sperren** werden bekannte Werbe- und
+  Tracking-Domains blockiert; ein Antippen eines Eintrags sperrt oder gibt ihn frei.
+  Rückwärtsabfragen erscheinen als „Wer ist 8.8.4.4? → dns.google“.
+
+Grenzen: keine Zuordnung zu Apps (Android 6), Apps mit eigenem verschlüsseltem
+DNS (DoH) oder fest eingetragenen DNS-Servern umgehen den Log. Der Log bleibt auf
+dem Gerät und kommt in den Export nur, wenn man das einschaltet.
+
+### IR
+Sendet Fernbedienungs-Codes über die IR-LED des Handys (nur wenn vorhanden, beim
+Note 4 ja). Gedacht für eigene Geräte, z. B. den eigenen Fernseher.
+
+### Sensor
+Vier Unterreiter:
+- **Magnetfeld** – Feldstärke in µT. Erdfeld normal ist 25–65 µT; Metall, Magnete
+  und Strom verändern den Wert. „Nullen“ setzt den Bezugspunkt, optional mit Ton.
+- **Höhe** – Luftdruck und Höhe relativ zum Start (Barometer, falls vorhanden).
+  Absolute Höhe ist wetterabhängig und ungenau.
+- **IR-Kamera** – Kameravorschau, die helle Punkte meldet. Infrarot-LEDs (etwa in
+  Fernbedienungen) erscheinen weiß-violett. Kamera vorn/hinten umschaltbar,
+  Vorschau nur, nichts wird gespeichert.
+- **Schall** – geschätzter Pegel in dB(A), stärkster Ton mit Notenname, Frequenzbild
+  (0–22 kHz) mit Ultraschall-Marke ab 17 kHz. **Eichen** gleicht den Pegel an ein
+  Referenzgerät an (Handy-Mikrofone sind nur Schätzer, nicht für amtliche
+  Messungen). **Karte** zeichnet eine Lärmkarte mit GPS-Position.
+
+## 4. Export
+
+Menü oder Knopf **Export (CSV + KML)** schreibt die gesammelten Daten in eine
+Datei pro Bereich (CSV) und eine KML-Datei für Karten. **Achtung:** Exporte
+enthalten genaue GPS-Koordinaten und gehören nicht unbedacht ins Internet. Netz-
+und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
+
+## 5. Web-Ansicht
+
+1. Menü ⋮ → **Web-Ansicht** → **Einschalten**.
+2. Im Dialog stehen Adresse mit Zugangscode und ein QR-Code. Im Browser eines
+   Rechners im **selben WLAN** öffnen (oder QR-Code abfotografieren).
+3. Die Seite zeigt live: WLAN (mit Kanal/MHz), GPS-Himmel, Magnetfeld, Höhe,
+   Schall mit Frequenzbild, BLE-Radar, Mobilfunk; jede Karte hat „CSV speichern“,
+   oben „Alles als JSON speichern“.
+4. Zwei Freigaben, standardmäßig **gesperrt**: **Netz** (Verbindungen und DNS-Log)
+   und **Kamerabild**. Antippen = freigeben/sperren.
+5. **Ausschalten** beendet den Server und setzt die Freigaben zurück.
+
+Die Verbindung ist **unverschlüsselt** (HTTP, nur lokales Netz) und nur durch den
+Zugangscode geschützt. Nur in vertrauenswürdigen Netzen verwenden und danach
+ausschalten.
+
+## 6. Fehlersuche
+
+| Problem | Lösung |
+|---|---|
+| WLAN-/BLE-Liste leer | Standort in den Android-Einstellungen einschalten, Berechtigung prüfen |
+| NFC reagiert nicht | NFC einschalten; Tag mittig am Rückteil halten |
+| Kein GPS-Fix | Nach draußen gehen, Geduld (Kaltstart dauert Minuten) |
+| DNS-Log leer | VPN-Erlaubnis bestätigen; Apps mit eigenem DNS erscheinen nicht |
+| Web-Ansicht nicht erreichbar | Beide Geräte im selben WLAN? Adresse samt `?t=Code` verwenden |
+| Eine gesperrte Domain geht nach Freigabe weiter nicht | Android merkt sich die Absage kurz; etwas warten |
+| Layout nach Drehen falsch | Dialog neu öffnen |
+
+## 7. Grenzen und Haftung
+
+Altes Handy, einfache Sensoren: Pegel, Höhe und Signalwerte sind Schätzungen. Die
+App ist ein Lernwerkzeug und dient nur für eigene Geräte und Netze. Fremde Geräte
+oder Netze dürfen nicht ausgespäht, gestört oder angegriffen werden.

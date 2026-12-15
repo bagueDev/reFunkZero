@@ -1,16 +1,61 @@
-# reFunkZero
+<p align="center"><img src="docs/icon.png" alt="reFunkZero App-Icon" width="128"></p>
 
-Altes Handy, neues Leben: Funk-Werkzeug für ausgediente Smartphones.
-Entwickelt von bagueDev für ein Samsung Galaxy Note 4 (Android 6.0.1, API 23).
+<h1 align="center">reFunkZero</h1>
 
-Tabs: WLAN, GPS, NFC, BLE, Mobil, Netz (inkl. DNS-Log per lokalem VPN), IR, Sensor
-(Magnetfeld, Höhe, IR-Kamera, Schall), CSV/KML-Export und eine Web-Ansicht im Heimnetz.
+<p align="center"><b>Altes Handy, neues Leben: Funk-Werkzeug für ausgediente Smartphones.</b><br>
+von bagueDev · Version 0.0.1</p>
 
-Nur zum Lernen und für eigene Geräte. Keine Angriffs-, Stör- oder Abhörfunktionen.
+reFunkZero macht aus einem alten Android-Handy ein Scan- und Analysewerkzeug für
+Funk und Sensoren. Gedacht als Demo: Was geht mit alter Hardware, wenn man sich
+keinen Flipper Zero leisten kann? Entwickelt und getestet auf einem
+Samsung Galaxy Note 4 (SM-N910F, Android 6.0.1, API 23).
 
-## Bauen
+Ausführliche Anleitung: **[HANDBUCH.md](HANDBUCH.md)**
 
-    ./gradlew testDebugUnitTest assembleDebug
-    adb install -r app/build/outputs/apk/debug/app-debug.apk
+## Funktionen
 
-Version: 0.0.1
+| Tab | Was er kann |
+|---|---|
+| **WLAN** | Netze mit Signalstärke, Kanal, Band; Kanalgraph; WLAN-Wächter |
+| **GPS** | Satelliten-Himmelsansicht (Skyplot), Position, Eignung für Messungen |
+| **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight) |
+| **BLE** | Bluetooth-LE-Radar, Tracker-Erkennung |
+| **Mobil** | Mobilfunk-Technik und Signalstärke, ohne Zell-Kennungen |
+| **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |
+| **IR** | Infrarot-Fernbedienung senden (falls das Handy eine IR-LED hat) |
+| **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte |
+
+Dazu: **CSV- und KML-Export**, Querformat-Layout und eine **Web-Ansicht**
+(kleiner Server in der App): Live-Daten im Browser des PCs im selben WLAN, per
+Zugangscode oder QR-Code.
+
+## Grundsätze
+
+- Alles bleibt auf dem Gerät. Die Web-Ansicht ist standardmäßig aus; Netz-Daten
+  und Kamerabild sind darin zusätzlich gesperrt, bis man sie freigibt.
+- Das Mikrofon wird nur analysiert, nie aufgenommen. Die Kamera zeigt nur eine
+  Vorschau, es wird nichts gespeichert.
+- Keine Angriffs-, Stör- oder Abhörfunktionen, keine IMSI-Catcher-Funktion,
+  keine Bankkarten-Auslese. Der DNS-Log braucht deine ausdrückliche
+  VPN-Bestätigung.
+
+## Bauen und installieren
+
+Voraussetzungen: JDK 21, Android SDK (API 34), `adb`.
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Reine Android-Plattform-APIs, keine Fremdbibliotheken. Kotlin 1.9.24,
+AGP 8.5.2, Gradle 8.7, minSdk 23, targetSdk 34. Quellcode:
+`app/src/main/java/app/funkscan/`.
+
+## Stand
+
+Version 0.0.1 ist ein Demo-Stand. Noch nicht auf dem Gerät geprüft: NFC-Schreiben,
+Fernbedienungs-Codes am echten Fernseher, GPS-Fix im Freien, Ultraschall-Erkennung
+und die hintere IR-Kamera.
+
+Nur zum Lernen und für eigene Geräte und Netze.
