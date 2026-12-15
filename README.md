@@ -67,7 +67,33 @@ Zugangscode oder QR-Code.
   keine Bankkarten-Auslese. Der DNS-Log braucht deine ausdrückliche
   VPN-Bestätigung.
 
-## Bauen und installieren
+## Download
+
+Die fertige, signierte APK gibt es unter
+**[Releases](https://github.com/bagueDev/reFunkZero/releases/latest)**:
+`reFunkZero-0.0.1.apk` (etwa 0,8 MB, Android 6.0 oder neuer).
+
+SHA-256 zum Prüfen des Downloads:
+
+    854f366a05c66079aa10ca42954b66d2c7d35fc203c88a32a5f4851d1152e37e  reFunkZero-0.0.1.apk
+
+Installation:
+
+1. APK aufs Handy laden und antippen.
+2. Android fragt nach „Installation aus unbekannten Quellen“: für den Browser oder
+   Dateimanager erlauben (je nach Android-Version in den Einstellungen unter
+   Sicherheit oder Apps).
+3. Installieren, öffnen, Berechtigungen (Standort, Kamera, Mikrofon, Speicher)
+   erlauben. Mehr dazu im [Handbuch](HANDBUCH.md).
+
+Per Kabel geht es auch: `adb install -r reFunkZero-0.0.1.apk`.
+
+Die App ist nicht im Play Store. Sie schickt keine Daten an Dritte, keine Werbung,
+kein Tracking. Netzwerkverkehr gibt es nur, wenn du ihn einschaltest: die
+Web-Ansicht antwortet im eigenen WLAN auf Anfragen, und der DNS-Log leitet
+Namensanfragen unverändert an den normalen DNS-Server weiter.
+
+## Selbst bauen
 
 Voraussetzungen: JDK 21, Android SDK (API 34), `adb`.
 

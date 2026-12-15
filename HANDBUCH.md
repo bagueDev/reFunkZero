@@ -4,8 +4,10 @@
 
 ## 1. Installation und Berechtigungen
 
-1. APK bauen (siehe [README](README.md)) und per `adb install -r` aufs Handy bringen,
-   oder auf dem Handy „Installation aus unbekannten Quellen“ erlauben.
+1. Fertige APK von den [Releases](https://github.com/bagueDev/reFunkZero/releases/latest)
+   laden (oder selbst bauen, siehe [README](README.md)) und aufs Handy bringen:
+   per Antippen mit erlaubter „Installation aus unbekannten Quellen“ oder per
+   `adb install -r`.
 2. Beim ersten Start fragt Android nach Berechtigungen. Wofür sie da sind:
 
 | Berechtigung | Wofür |
