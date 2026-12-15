@@ -122,8 +122,8 @@ AGP 8.5.2, Gradle 8.7, minSdk 23, targetSdk 34. Quellcode:
 
 ## Stand
 
-Version 0.0.2 ist ein Demo-Stand. Noch nicht auf dem Gerät geprüft: NFC-Schreiben,
-Fernbedienungs-Codes am echten Fernseher, GPS-Fix im Freien, Ultraschall-Erkennung
-und die hintere IR-Kamera.
+Version 0.0.2 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
+Fernbedienung (IR-Codes am Fernseher), der GPS-Fix und die IR-Kamera. Noch nicht auf dem Gerät
+geprüft: NFC-Schreiben auf einen echten Tag und die Ultraschall-Erkennung.
 
 Nur zum Lernen und für eigene Geräte und Netze.
