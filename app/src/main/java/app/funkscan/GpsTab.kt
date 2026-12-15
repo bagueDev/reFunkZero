@@ -52,7 +52,7 @@ class GpsTab(private val act: Activity) : Tab {
         t1.text = "PRN ${s.prn}" + if (s.used) "  (im Fix)" else ""
         t2.text = String.format(Locale.US, "SNR %4.1f dB-Hz   Elev %2.0f°   Azim %3.0f°", s.snr, s.elev, s.azim)
         t3.visibility = View.GONE
-        t1.setTextColor(if (s.used) signalColor(-55) else android.graphics.Color.GRAY)
+        t1.setTextColor(if (s.used) signalColor(-55) else Pal.hint)
     }
     private val list = ListView(act).apply { adapter = this@GpsTab.adapter }
     private val sky = SkyplotView(act)

@@ -23,8 +23,8 @@ class SeriesGraphView(ctx: Context) : View(ctx) {
     private fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
     private fun dpf(v: Float) = v * resources.displayMetrics.density
 
-    private val grid = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-    private val axis = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.DKGRAY; textSize = sp(10f) }
+    private val grid = Paint().apply { color = Pal.grid; strokeWidth = 1f }
+    private val axis = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.sub; textSize = sp(10f) }
     private val legend = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(12f) }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2.2f) }
 
@@ -40,7 +40,7 @@ class SeriesGraphView(ctx: Context) : View(ctx) {
             legend.color = s.color
             val y = dpf(8f) + lineH * (i + 1) - sp(3f)
             c.drawRect(dpf(8f), y - sp(9f), dpf(8f) + sp(9f), y, legend)
-            legend.color = Color.DKGRAY
+            legend.color = Pal.sub
             c.drawText(s.label, dpf(8f) + sp(14f), y, legend)
         }
 

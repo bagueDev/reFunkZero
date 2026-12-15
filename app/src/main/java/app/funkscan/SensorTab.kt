@@ -169,8 +169,8 @@ class SensorTab(private val act: Activity) : Tab {
     private fun setMode(m: Int) {
         mode = m
         modeButtons.forEachIndexed { i, b ->
-            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Color.rgb(0xDD, 0xDD, 0xDD))
-            b.setTextColor(if (i == m) Color.WHITE else Color.DKGRAY)
+            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Pal.btnOff)
+            b.setTextColor(if (i == m) Color.WHITE else Pal.sub)
         }
         graph.visibility = if (m == 0 || m == 1) View.VISIBLE else View.GONE
         levelView.visibility = if (m == 0 || m == 3) View.VISIBLE else View.GONE

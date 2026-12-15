@@ -21,10 +21,10 @@ class RadarView(ctx: Context) : View(ctx) {
     private fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
     private fun dpf(v: Float) = v * resources.displayMetrics.density
 
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.LTGRAY; strokeWidth = dpf(1f) }
-    private val ringText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.GRAY; textSize = sp(10f); textAlign = Paint.Align.CENTER }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Pal.grid; strokeWidth = dpf(1f) }
+    private val ringText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.hint; textSize = sp(10f); textAlign = Paint.Align.CENTER }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.DKGRAY; textSize = sp(11f) }
+    private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.sub; textSize = sp(11f) }
     private val sweep = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     override fun onDraw(c: Canvas) {
@@ -47,7 +47,7 @@ class RadarView(ctx: Context) : View(ctx) {
         sweep.color = Color.argb(40, 0x00, 0x69, 0x5C)
         c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), a - 90f - 40f, 40f, true, sweep)
 
-        dot.color = Color.BLACK
+        dot.color = Pal.text
         c.drawCircle(cx, cy, dpf(4f), dot)
 
         for (d in dots) {
@@ -57,7 +57,7 @@ class RadarView(ctx: Context) : View(ctx) {
             val y = cy - (rr * cos(rad)).toFloat()
             dot.color = when {
                 d.tracker -> Color.rgb(0xC6, 0x28, 0x28)
-                d.stale -> Color.LTGRAY
+                d.stale -> Pal.grid
                 else -> Color.rgb(0x1E, 0x88, 0xE5)
             }
             c.drawCircle(x, y, if (d.tracker) dpf(8f) else dpf(6f), dot)

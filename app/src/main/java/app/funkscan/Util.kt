@@ -12,6 +12,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Farbpalette für hellen und dunklen Modus (Einstellung "dark", Menü ⋮ > Dunkles Design). */
+object Pal {
+    @Volatile var dark = false
+    fun load(ctx: Context) { dark = ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).getBoolean("dark", false) }
+    fun save(ctx: Context, on: Boolean) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("dark", on).apply(); dark = on }
+    val text get() = if (dark) Color.rgb(0xEC, 0xEF, 0xEE) else Color.BLACK
+    val sub get() = if (dark) Color.rgb(0xB8, 0xC4, 0xC1) else Color.DKGRAY
+    val hint get() = if (dark) Color.rgb(0x8A, 0x96, 0x93) else Color.GRAY
+    val grid get() = if (dark) Color.rgb(0x3A, 0x47, 0x44) else Color.LTGRAY
+    val tabBar get() = if (dark) Color.rgb(0x1E, 0x28, 0x26) else Color.rgb(0xEE, 0xEE, 0xEE)
+    val btnOff get() = if (dark) Color.rgb(0x2B, 0x36, 0x33) else Color.rgb(0xDD, 0xDD, 0xDD)
+}
+
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
 fun ByteArray.toHex(sep: String = ""): String =
@@ -92,16 +105,16 @@ class RowAdapter<T>(
             }
             row.addView(TextView(ctx).apply { textSize = 16f; setTypeface(typeface, Typeface.BOLD) })
             row.addView(TextView(ctx).apply { textSize = 13f; typeface = Typeface.MONOSPACE })
-            row.addView(TextView(ctx).apply { textSize = 12f; setTextColor(Color.GRAY) })
+            row.addView(TextView(ctx).apply { textSize = 12f; setTextColor(Pal.hint) })
         } else {
             row = convertView as LinearLayout
         }
         val t1 = row.getChildAt(0) as TextView
         val t2 = row.getChildAt(1) as TextView
         val t3 = row.getChildAt(2) as TextView
-        t1.setTextColor(Color.BLACK)
-        t2.setTextColor(Color.DKGRAY)
-        t3.setTextColor(Color.GRAY)
+        t1.setTextColor(Pal.text)
+        t2.setTextColor(Pal.sub)
+        t3.setTextColor(Pal.hint)
         t3.visibility = View.VISIBLE
         @Suppress("UNCHECKED_CAST")
         bind(items[position], t1, t2, t3)

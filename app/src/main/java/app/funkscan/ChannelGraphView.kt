@@ -30,8 +30,8 @@ class ChannelGraphView(ctx: Context) : View(ctx) {
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2f) }
-    private val grid = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
-    private val axisText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.DKGRAY; textSize = sp(10f) }
+    private val grid = Paint().apply { color = Pal.grid; strokeWidth = 1f }
+    private val axisText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.sub; textSize = sp(10f) }
     private val labelChannels5 = setOf(36, 52, 100, 116, 132, 149, 165)
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(10f); textAlign = Paint.Align.CENTER }
 
@@ -68,7 +68,7 @@ class ChannelGraphView(ctx: Context) : View(ctx) {
             c.drawText("$d", dpf(4f), y(d.toFloat()) + dpf(4f), axisText)
         }
         c.drawText("dBm", dpf(4f), bottom + dpf(16f), axisText)
-        c.drawLine(left, bottom, right, bottom, Paint().apply { color = Color.GRAY; strokeWidth = 2f })
+        c.drawLine(left, bottom, right, bottom, Paint().apply { color = Pal.hint; strokeWidth = 2f })
 
         // Kanalbeschriftung
         axisText.textAlign = Paint.Align.CENTER
@@ -79,7 +79,7 @@ class ChannelGraphView(ctx: Context) : View(ctx) {
         axisText.textAlign = Paint.Align.LEFT
 
         if (visible.isEmpty()) {
-            label.color = Color.GRAY
+            label.color = Pal.hint
             c.drawText("Keine Netze in diesem Band", (left + right) / 2, (top + bottom) / 2, label)
             return
         }

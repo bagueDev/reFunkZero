@@ -133,14 +133,15 @@ header{background:#00695C;padding:12px 18px;display:flex;justify-content:space-b
 h1{margin:0;font-size:20px}#st{font-size:13px;opacity:.85}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;padding:14px}
 .card{background:#17302b;border-radius:10px;padding:12px 14px}
-.card h2{margin:0 0 8px;font-size:15px;color:#7fd6c8}
+.card h2{margin:0 0 8px;font-size:15px;color:#7fd6c8;cursor:pointer;user-select:none}.card h2:before{content:"\25BE\00a0"}
+.card[data-c="1"]{align-self:start}.card[data-c="1"]>*:not(h2){display:none}.card[data-c="1"] h2{margin-bottom:0}.card[data-c="1"] h2:before{content:"\25B8\00a0"}
 canvas{width:100%;height:auto;background:#0c1a17;border-radius:6px;display:block}
 .big{font-size:34px;font-weight:600}.sub{opacity:.75;font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 6px;border-bottom:1px solid #244039}
 .dl{float:right;background:#00695C;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}.dl:hover{background:#00897B}
 .scr{max-height:280px;overflow:auto}.old{opacity:.4}.hint{opacity:.6;font-size:12px;margin-top:6px}
 </style></head><body>
-<header><h1>reFunkZero · Web-Ansicht</h1><span><button class="dl" style="float:none;margin-right:12px" onclick="saveAll()">Alles als JSON speichern</button><span id="st">verbinde …</span></span></header>
+<header><h1>reFunkZero · Web-Ansicht</h1><span><button class="dl" style="float:none;margin-right:8px" onclick="foldAll(1)">Alle zuklappen</button><button class="dl" style="float:none;margin-right:8px" onclick="foldAll(0)">Alle aufklappen</button><button class="dl" style="float:none;margin-right:12px" onclick="saveAll()">Alles als JSON speichern</button><span id="st">verbinde …</span></span></header>
 <main>
 <section class="card" id="cw"><h2>WLAN<button class="dl" onclick="csv('wifi')">CSV speichern</button></h2><canvas id="wifi" width="800" height="400"></canvas><div class="hint" id="wl"></div><div class="scr"><table id="wt"></table></div></section>
 <section class="card" id="cg"><h2>GPS-Satelliten<button class="dl" onclick="csv('gps')">CSV speichern</button></h2><canvas id="sky" width="440" height="440" style="max-width:440px"></canvas><div class="sub" id="gt"></div></section>
@@ -223,6 +224,11 @@ function csv(k){var d=LAST&&LAST[k];if(!d){alert('Noch keine Daten für diese Ka
  if(k=='dns'){d=LAST.dns;if(!d||!d.rows.length){alert('Noch keine DNS-Daten.');return}t=rowsOf(['name','anfragen','gesperrt','zuletzt_vor_s'],d.rows.map(function(x){return [x.d,x.c,x.b,x.age]}))}
  if(k=='net')t=rowsOf(['app','ziel_ip','ziel_port','protokoll','zustand'],d.rows.map(function(x){return [x.a,x.ip,x.p,x.pr,x.st]}));
  save(k,t,'text/csv','.csv')}
+var FOLD={};try{FOLD=JSON.parse(localStorage.getItem('rfz_fold')||'{}')}catch(e){}
+function foldSave(){try{localStorage.setItem('rfz_fold',JSON.stringify(FOLD))}catch(e){}}
+function foldSet(c,v){if(v)c.setAttribute('data-c','1');else c.removeAttribute('data-c');if(c.id){FOLD[c.id]=v?1:0}}
+function foldAll(v){document.querySelectorAll('section.card').forEach(function(c){foldSet(c,v)});foldSave()}
+document.querySelectorAll('section.card').forEach(function(c){if(c.id&&FOLD[c.id])c.setAttribute('data-c','1');var h=c.querySelector('h2');if(h)h.addEventListener('click',function(e){if(e.target.closest('button'))return;foldSet(c,c.getAttribute('data-c')!='1');foldSave()})});
 function saveAll(){if(!LAST){alert('Noch keine Daten');return}save('alles',JSON.stringify(LAST,null,1),'application/json','.json')}
 var RD=[],RFRESH=false;
 function rr(v){return Math.min(1,Math.max(0.05,(-35-v)/65))}

@@ -46,8 +46,8 @@ class CellTab(private val act: Activity) : Tab {
         if (r.level in 0..4) sb.append("   Level ${r.level}/4")
         if (CellUtil.validId(r.ta)) sb.append("   Timing Advance ${r.ta}")
         t3.text = sb.toString()
-        t3.setTextColor(if (CellUtil.validDbm(r.dbm)) cellColor(r.dbm) else Color.GRAY)
-        t1.setTextColor(if (r.registered) Color.BLACK else Color.GRAY)
+        t3.setTextColor(if (CellUtil.validDbm(r.dbm)) cellColor(r.dbm) else Pal.hint)
+        t1.setTextColor(if (r.registered) Pal.text else Pal.hint)
     }
     private val list = ListView(act).apply { adapter = this@CellTab.adapter }
     override val view: View = LinearLayout(act).apply {

@@ -70,6 +70,8 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Pal.load(this)
+        setTheme(if (Pal.dark) R.style.FunkScanThemeDark else R.style.FunkScanTheme)
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         title = "reFunkZero"
@@ -78,7 +80,7 @@ class MainActivity : Activity() {
         current = savedInstanceState?.getInt("tab") ?: 0
 
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.rgb(0xEE, 0xEE, 0xEE)) }
+        tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Pal.tabBar) }
         container = FrameLayout(this)
         tabs.forEachIndexed { i, t ->
             val b = TextView(this).apply {
@@ -121,7 +123,7 @@ class MainActivity : Activity() {
             t.view.visibility = if (idx == i) android.view.View.VISIBLE else android.view.View.GONE
             tabButtons[idx].apply {
                 setBackgroundColor(if (idx == i) Color.rgb(0x00, 0x69, 0x5C) else Color.TRANSPARENT)
-                setTextColor(if (idx == i) Color.WHITE else Color.DKGRAY)
+                setTextColor(if (idx == i) Color.WHITE else Pal.sub)
             }
         }
         dispatch()
@@ -149,7 +151,8 @@ class MainActivity : Activity() {
         menu.add(0, 1, 0, "Export (CSV + KML)").setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         menu.add(0, 2, 1, "Logs löschen")
         menu.add(0, 4, 2, "Web-Ansicht")
-        menu.add(0, 3, 3, "Info")
+        menu.add(0, 5, 3, if (Pal.dark) "Helles Design" else "Dunkles Design")
+        menu.add(0, 3, 4, "Info")
         return true
     }
 
@@ -257,6 +260,7 @@ class MainActivity : Activity() {
             true
         }
         4 -> { showWebDialog(); true }
+        5 -> { Pal.save(this, !Pal.dark); recreate(); true }
         3 -> {
             AlertDialog.Builder(this)
                 .setTitle("reFunkZero")

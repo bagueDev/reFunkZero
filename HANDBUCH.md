@@ -24,8 +24,8 @@ sein, sonst bleibt der jeweilige Tab leer.
 
 ## 2. Bedienung
 
-Oben die Tab-Leiste (WLAN … Sensor), rechts oben das Menü ⋮ mit **Web-Ansicht**
-und der Export-Knopf. Im Querformat wandern die Bedienelemente nach links, die
+Oben die Tab-Leiste (WLAN … Sensor), rechts oben das Menü ⋮ mit **Web-Ansicht**,
+**Dunkles Design** (Umschalten zwischen hell und dunkel, wird gemerkt) und der Export-Knopf. Im Querformat wandern die Bedienelemente nach links, die
 Grafik nach rechts; die Leisten blenden sich nach einigen Sekunden aus und
 kommen über den runden Knopf unten rechts zurück. Gemessen wird nur im
 gerade offenen Tab.
@@ -152,6 +152,8 @@ und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
    oben „Alles als JSON speichern“.
 4. Zwei Freigaben, standardmäßig **gesperrt**: **Netz** (Verbindungen und DNS-Log)
    und **Kamerabild**. Antippen = freigeben/sperren.
+5. **Zuklappen:** Ein Klick auf die Überschrift einer Karte klappt sie zu oder auf, oben
+   gibt es „Alle zuklappen“ und „Alle aufklappen“. Der Browser merkt sich den Zustand.
 5. **Ausschalten** beendet den Server und setzt die Freigaben zurück.
 
 Die Verbindung ist **unverschlüsselt** (HTTP, nur lokales Netz) und nur durch den

@@ -20,13 +20,13 @@ class SkyplotView(ctx: Context) : View(ctx) {
     private fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
     private fun dpf(v: Float) = v * resources.displayMetrics.density
 
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.LTGRAY; strokeWidth = 2f }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Pal.grid; strokeWidth = 2f }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val dotRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2f) }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(11f); textAlign = Paint.Align.CENTER; color = Color.DKGRAY }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(11f); textAlign = Paint.Align.CENTER; color = Pal.sub }
 
     private fun snrColor(snr: Float) = when {
-        snr <= 0f -> Color.GRAY
+        snr <= 0f -> Pal.hint
         snr < 20f -> Color.rgb(0xC6, 0x28, 0x28)
         snr < 30f -> Color.rgb(0xEF, 0x8F, 0x00)
         else -> Color.rgb(0x2E, 0x7D, 0x32)
@@ -59,7 +59,7 @@ class SkyplotView(ctx: Context) : View(ctx) {
             dot.color = snrColor(s.snr)
             val rad = if (s.used) dpf(9f) else dpf(6f)
             c.drawCircle(px, py, rad, dot)
-            dotRim.color = if (s.used) Color.BLACK else Color.WHITE
+            dotRim.color = if (s.used) Pal.text else (if (Pal.dark) Color.rgb(0x12, 0x1A, 0x18) else Color.WHITE)
             c.drawCircle(px, py, rad, dotRim)
             c.drawText(s.prn.toString(), px, py - rad - dpf(2f), text)
         }

@@ -44,7 +44,7 @@ Nicht wegwerfen. Weiterbauen.
 | **IR** | Infrarot-Fernbedienung senden (falls das Handy eine IR-LED hat) |
 | **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte |
 
-Dazu: **CSV- und KML-Export**, Querformat-Layout und eine **Web-Ansicht**
+Dazu: **CSV- und KML-Export**, helles und **dunkles Design**, Querformat-Layout und eine **Web-Ansicht**
 (kleiner Server in der App): Live-Daten im Browser des PCs im selben WLAN, per
 Zugangscode oder QR-Code.
 

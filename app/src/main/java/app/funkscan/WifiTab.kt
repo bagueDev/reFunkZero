@@ -194,7 +194,7 @@ class WifiTab(private val act: Activity) : Tab {
         if (c == null) {
             watchSummary.text = "Wächter nicht eingerichtet.\nWähle dein Heimnetz. Die App merkt sich dessen stärkste BSSID und warnt bei unbekannten Geräten mit gleichem Namen, schwächerer Verschlüsselung und ähnlichen Namen."
             watchAdapter.items = emptyList()
-            watchSummary.setTextColor(android.graphics.Color.DKGRAY)
+            watchSummary.setTextColor(Pal.sub)
             modeButtons.getOrNull(4)?.text = "Wächter"
             return
         }
@@ -252,8 +252,8 @@ class WifiTab(private val act: Activity) : Tab {
         watchView.visibility = if (m == 4) View.VISIBLE else View.GONE
         graph.band5 = m == 2
         modeButtons.forEachIndexed { i, b ->
-            b.setBackgroundColor(if (i == m) android.graphics.Color.rgb(0x00, 0x69, 0x5C) else android.graphics.Color.rgb(0xDD, 0xDD, 0xDD))
-            b.setTextColor(if (i == m) android.graphics.Color.WHITE else android.graphics.Color.DKGRAY)
+            b.setBackgroundColor(if (i == m) android.graphics.Color.rgb(0x00, 0x69, 0x5C) else Pal.btnOff)
+            b.setTextColor(if (i == m) android.graphics.Color.WHITE else Pal.sub)
         }
     }
 

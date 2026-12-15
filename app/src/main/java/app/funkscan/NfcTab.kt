@@ -92,7 +92,7 @@ class NfcTab(private val act: Activity) : Tab {
         group.check(2)
         val sender = EditText(act).apply { hint = "Absender (optional)"; visibility = View.GONE }
         val input = EditText(act).apply { hint = "z. B. https://beispiel.de/licht" }
-        val counter = TextView(act).apply { textSize = 12f; setTextColor(android.graphics.Color.GRAY) }
+        val counter = TextView(act).apply { textSize = 12f; setTextColor(Pal.hint) }
         fun dateStr() = java.text.SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY).format(java.util.Date())
         fun buildMsg(id: Int): NdefMessage {
             val str = input.text.toString().trim()

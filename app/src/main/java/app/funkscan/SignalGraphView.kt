@@ -16,11 +16,11 @@ class SignalGraphView(ctx: Context) : View(ctx) {
     private fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
     private fun dpf(v: Float) = v * resources.displayMetrics.density
 
-    private val grid = Paint().apply { color = Color.LTGRAY; strokeWidth = 1f }
+    private val grid = Paint().apply { color = Pal.grid; strokeWidth = 1f }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = dpf(2.5f); color = Color.rgb(0x1E, 0x88, 0xE5)
     }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.DKGRAY; textSize = sp(10f) }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.sub; textSize = sp(10f) }
 
     override fun onDraw(c: Canvas) {
         val left = dpf(38f)

@@ -59,7 +59,7 @@ class BleTab(private val act: Activity) : Tab {
     }
     private val footer = TextView(act).apply {
         textSize = 11f
-        setTextColor(Color.GRAY)
+        setTextColor(Pal.hint)
         text = "Heuristik anhand der Werbedaten: AirTags/Find-My-Zubehör und andere Tracker wechseln ihre MAC-Adresse regelmäßig, die Verfolgungsprüfung ist daher nur ein Hinweis."
         setPadding(act.dp(12), act.dp(4), act.dp(12), act.dp(4))
     }
@@ -73,7 +73,7 @@ class BleTab(private val act: Activity) : Tab {
             d.other != null -> d.other
             else -> "(unbenannt)"
         }
-        t1.setTextColor(if (tr != null) Color.rgb(0xC6, 0x28, 0x28) else if (stale) Color.GRAY else Color.BLACK)
+        t1.setTextColor(if (tr != null) Color.rgb(0xC6, 0x28, 0x28) else if (stale) Pal.hint else Pal.text)
         t2.text = String.format(
             Locale.US, "%s   %d dBm (max %d)   %s", d.address, d.rssi, d.maxRssi, proximity(d.rssi)
         )
@@ -88,7 +88,7 @@ class BleTab(private val act: Activity) : Tab {
             if (mins >= 10 && d.maxDist >= 150f) sb.append("\nACHTUNG: Gerät begleitet dich möglicherweise")
         }
         t3.text = sb.toString()
-        t3.setTextColor(if (tr != null && (d.lastSeen - d.firstSeen) >= 600_000 && d.maxDist >= 150f) Color.rgb(0xC6, 0x28, 0x28) else Color.GRAY)
+        t3.setTextColor(if (tr != null && (d.lastSeen - d.firstSeen) >= 600_000 && d.maxDist >= 150f) Color.rgb(0xC6, 0x28, 0x28) else Pal.hint)
     }
     private val list = ListView(act).apply { adapter = this@BleTab.adapter }
     private val radar = RadarView(act).apply { visibility = View.GONE }
@@ -118,8 +118,8 @@ class BleTab(private val act: Activity) : Tab {
         radar.visibility = if (m == 1 || land) View.VISIBLE else View.GONE
         modeBar.visibility = if (land) View.GONE else View.VISIBLE
         modeButtons.forEachIndexed { i, b ->
-            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Color.rgb(0xDD, 0xDD, 0xDD))
-            b.setTextColor(if (i == m) Color.WHITE else Color.DKGRAY)
+            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Pal.btnOff)
+            b.setTextColor(if (i == m) Color.WHITE else Pal.sub)
         }
     }
 

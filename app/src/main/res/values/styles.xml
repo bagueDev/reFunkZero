@@ -8,6 +8,14 @@
         <item name="android:buttonStyle">@style/FunkScanButton</item>
         <item name="android:windowBackground">@color/fs_background</item>
     </style>
+    <style name="FunkScanThemeDark" parent="@android:style/Theme.Material">
+        <item name="android:colorPrimary">#00695C</item>
+        <item name="android:colorPrimaryDark">#004D40</item>
+        <item name="android:colorAccent">#26A69A</item>
+        <item name="android:colorButtonNormal">#00796B</item>
+        <item name="android:buttonStyle">@style/FunkScanButton</item>
+        <item name="android:windowBackground">@color/fs_background_dark</item>
+    </style>
     <style name="FunkScanButton" parent="@android:style/Widget.Material.Button">
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textSize">14sp</item>

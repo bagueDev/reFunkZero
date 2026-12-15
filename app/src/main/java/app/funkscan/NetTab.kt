@@ -173,8 +173,8 @@ class NetTab(private val act: Activity) : Tab {
     private fun setMode(m: Int) {
         mode = m
         modeButtons.forEachIndexed { i, b ->
-            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Color.rgb(0xDD, 0xDD, 0xDD))
-            b.setTextColor(if (i == m) Color.WHITE else Color.DKGRAY)
+            b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Pal.btnOff)
+            b.setTextColor(if (i == m) Color.WHITE else Pal.sub)
         }
         dnsRow.visibility = if (m == 3) View.VISIBLE else View.GONE
         for (b in listOf(namesBtn, endedBtn, localBtn)) b.visibility = if (m == 3) View.GONE else View.VISIBLE
@@ -339,7 +339,7 @@ class NetTab(private val act: Activity) : Tab {
                 if (rev != null) "Wer ist $rev?" else a.name,
                 "${a.n}x   zuletzt ${timeFmt.format(Date(a.last))}   " + if (rev != null) "Rückwärtsabfrage" else a.types.joinToString(", "),
                 l3,
-                if (a.blocked > 0) Color.rgb(0xC6, 0x28, 0x28) else if (listed) Color.rgb(0xEF, 0x6C, 0x00) else if (rev != null) Color.GRAY else Color.rgb(0x2E, 0x7D, 0x32),
+                if (a.blocked > 0) Color.rgb(0xC6, 0x28, 0x28) else if (listed) Color.rgb(0xEF, 0x6C, 0x00) else if (rev != null) Pal.hint else Color.rgb(0x2E, 0x7D, 0x32),
                 a.name
             )
         }
@@ -380,20 +380,20 @@ class NetTab(private val act: Activity) : Tab {
                     appName(c.uid),
                     target(c),
                     (if (c.proto == "UDP") "UDP" else "TCP  ${NetParse.stateName(c.proto, c.state)}") + "  lokaler Port ${c.localPort}",
-                    if (c.state == 0x01 || c.proto == "UDP") Color.rgb(0x2E, 0x7D, 0x32) else Color.GRAY
+                    if (c.state == 0x01 || c.proto == "UDP") Color.rgb(0x2E, 0x7D, 0x32) else Pal.hint
                 )
             }
             1 -> visible.groupBy { it.uid }.entries.sortedByDescending { it.value.size }.map { (uid, cs) ->
                 val targets = cs.map { it.remoteIp }.toSet()
                 val sample = targets.take(4).joinToString(", ") { hostNames[it]?.takeIf { h -> h.isNotEmpty() } ?: it }
-                Row(appName(uid), "${cs.size} ${if (cs.size == 1) "Verbindung" else "Verbindungen"} zu ${targets.size} ${if (targets.size == 1) "Ziel" else "Zielen"}", sample + if (targets.size > 4) " …" else "", Color.DKGRAY)
+                Row(appName(uid), "${cs.size} ${if (cs.size == 1) "Verbindung" else "Verbindungen"} zu ${targets.size} ${if (targets.size == 1) "Ziel" else "Zielen"}", sample + if (targets.size > 4) " …" else "", Pal.sub)
             }
             else -> seenLog.asReversed().map { s ->
                 Row(
                     "${timeFmt.format(Date(s.time))}  ${s.app}",
                     target(s.conn),
                     "${s.conn.proto}  Port ${s.conn.remotePort}",
-                    Color.GRAY
+                    Pal.hint
                 )
             }
         }
