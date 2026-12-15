@@ -43,6 +43,15 @@ für den eigenen Router zu finden.
 Himmelsansicht der Satelliten (Norden oben), Zahl der sichtbaren und der im Fix
 genutzten Satelliten. Drinnen gibt es meist keinen Fix, das ist normal.
 
+- **Zeit bis Fix:** Nach dem ersten Fix zeigt die App, wie lange er gedauert hat, mit
+  grober Einordnung (bis 10 s Heißstart, bis 40 s Warmstart, sonst Kaltstart) und dem
+  Zeitpunkt. Gemerkt wird nur Dauer und Zeit, nie die Position.
+- **A-GPS-Daten aktualisieren:** Fordert beim GPS-Anbieter aktuelle Zeit- und
+  Satellitenhilfsdaten an (Zeit-Injektion und XTRA). Das verkürzt den nächsten Start,
+  braucht Internet und wirkt nur, wenn der Chip es unterstützt. „Angefordert“ heißt:
+  Android hat den Befehl angenommen, nicht, dass sich der Start nachweislich verkürzt
+  hat. Die Hilfsdaten selbst hält der GPS-Chip bzw. Android, nicht die App.
+
 ### NFC
 Tag ans Handy-Rückteil halten: Typ, UID und NDEF-Inhalt werden angezeigt, ein
 Verlauf merkt sich die letzten Tags.

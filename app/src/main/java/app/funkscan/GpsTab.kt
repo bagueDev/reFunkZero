@@ -40,6 +40,14 @@ class GpsTab(private val act: Activity) : Tab {
         visibility = View.GONE
         setOnClickListener { act.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
     }
+    private val agpsBtn = Button(act).apply {
+        text = "A-GPS-Daten aktualisieren"
+        setOnClickListener { updateAgps() }
+    }
+    private val prefs = act.getSharedPreferences("gps", Context.MODE_PRIVATE)
+    private var agpsInfo = ""
+    private var ttffMs = prefs.getLong("ttff", -1L)
+    private var ttffAt = prefs.getLong("ttffAt", 0L)
     private val adapter = RowAdapter<Sat>(act) { s, t1, t2, t3 ->
         t1.text = "PRN ${s.prn}" + if (s.used) "  (im Fix)" else ""
         t2.text = String.format(Locale.US, "SNR %4.1f dB-Hz   Elev %2.0f°   Azim %3.0f°", s.snr, s.elev, s.azim)
@@ -52,6 +60,7 @@ class GpsTab(private val act: Activity) : Tab {
         orientation = LinearLayout.VERTICAL
         addView(info)
         addView(settingsBtn)
+        addView(agpsBtn)
         addView(AdaptiveBody(act, sky, 0.5f, mapOf(
             sky to LinearLayout.LayoutParams(-1, 0, 3f),
             list to LinearLayout.LayoutParams(-1, 0, 2f)
@@ -93,9 +102,15 @@ class GpsTab(private val act: Activity) : Tab {
         override fun onProviderDisabled(p: String) {}
     }
 
-    private val statusListener = GpsStatus.Listener {
+    private val statusListener = GpsStatus.Listener { event ->
         try {
             val st = lm.getGpsStatus(null) ?: return@Listener
+            if (event == GpsStatus.GPS_EVENT_FIRST_FIX && st.timeToFirstFix > 0) {
+                // Nur Dauer und Zeitpunkt merken, keine Position.
+                ttffMs = st.timeToFirstFix.toLong()
+                ttffAt = System.currentTimeMillis()
+                prefs.edit().putLong("ttff", ttffMs).putLong("ttffAt", ttffAt).apply()
+            }
             val l = ArrayList<Sat>()
             for (s in st.satellites) l += Sat(s.prn, s.snr, s.elevation, s.azimuth, s.usedInFix())
             l.sortWith(compareByDescending<Sat> { it.used }.thenByDescending { it.snr })
@@ -152,6 +167,26 @@ class GpsTab(private val act: Activity) : Tab {
         }
     }
 
+    /** Fordert aktuelle Zeit- und Satellitenhilfsdaten an (braucht Internet, nicht jeder Chip kennt XTRA). */
+    private fun updateAgps() {
+        if (!hasPerm()) {
+            android.widget.Toast.makeText(act, "Standort-Berechtigung fehlt.", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val time = try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_time_injection", null) } catch (_: Exception) { false }
+        val xtra = try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_xtra_injection", null) } catch (_: Exception) { false }
+        agpsInfo = "A-GPS ${fmtTime(System.currentTimeMillis())}: Zeit ${if (time) "angefordert" else "nicht unterstützt"}, " +
+            "XTRA ${if (xtra) "angefordert" else "nicht unterstützt"}"
+        android.widget.Toast.makeText(act, agpsInfo, android.widget.Toast.LENGTH_LONG).show()
+        refresh()
+    }
+
+    private fun startKind(ms: Long) = when {
+        ms <= 10_000 -> "Heißstart"
+        ms <= 40_000 -> "Warmstart"
+        else -> "Kaltstart"
+    }
+
     private fun refresh() {
         if (!hasPerm()) {
             info.text = "Standort-Berechtigung fehlt."
@@ -179,6 +214,11 @@ class GpsTab(private val act: Activity) : Tab {
         }
         sb.append("Satelliten: $inView sichtbar, $used im Fix\n")
         sb.append("Track-Log:  ${LogStore.gps.size} Punkte")
+        if (ttffMs > 0) {
+            val d = java.text.SimpleDateFormat("dd.MM. HH:mm", Locale.GERMANY).format(java.util.Date(ttffAt))
+            sb.append(String.format(Locale.US, "\nZeit bis Fix: %.0f s (%s, ca.), %s", ttffMs / 1000.0, startKind(ttffMs), d))
+        }
+        if (agpsInfo.isNotEmpty()) sb.append("\n").append(agpsInfo)
         info.text = sb.toString()
         if (Live.on) Live.setGps(
             inView, used,
