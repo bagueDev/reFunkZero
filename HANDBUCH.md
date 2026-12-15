@@ -126,7 +126,8 @@ und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
 2. Im Dialog stehen Adresse mit Zugangscode und ein QR-Code. Im Browser eines
    Rechners im **selben WLAN** öffnen (oder QR-Code abfotografieren).
 3. Die Seite zeigt live: WLAN (mit Kanal/MHz), GPS-Himmel, Magnetfeld, Höhe,
-   Schall mit Frequenzbild, BLE-Radar, Mobilfunk; jede Karte hat „CSV speichern“,
+   Schall mit Frequenzbild, BLE-Radar, Mobilfunk, NFC (gelesene Tags der Sitzung mit
+   gekürzter UID, ohne NDEF-Inhalt); jede Karte hat „CSV speichern“,
    oben „Alles als JSON speichern“.
 4. Zwei Freigaben, standardmäßig **gesperrt**: **Netz** (Verbindungen und DNS-Log)
    und **Kamerabild**. Antippen = freigeben/sperren.

@@ -27,6 +27,7 @@ object Live {
     @Volatile private var net = "null"
     @Volatile private var ble = "null"
     @Volatile private var cell = "null"
+    @Volatile private var nfc = "null"
     private var lastMag = 0L
 
     fun q(s: String): String {
@@ -44,7 +45,7 @@ object Live {
 
     private fun now() = System.currentTimeMillis()
 
-    fun clearAll() { camJpeg = null; cam = "null"; alt = "null"; wifi = "null"; gps = "null"; mag = "null"; sound = "null"; net = "null"; ble = "null"; cell = "null" }
+    fun clearAll() { camJpeg = null; cam = "null"; alt = "null"; wifi = "null"; gps = "null"; mag = "null"; sound = "null"; net = "null"; ble = "null"; cell = "null"; nfc = "null" }
 
     /** Netze: SSID, Frequenz (MHz), Pegel (dBm), Kanal. MAC-Adressen werden nicht ausgegeben. */
     fun setWifi(nets: List<ChannelGraphView.Net>, channelOf: (Int) -> Int) {
@@ -151,6 +152,17 @@ object Live {
             "\"hist\":[${hist.takeLast(90).joinToString(",") { it?.toString() ?: "null" }}],\"cells\":[$items]}"
     }
 
+    class NfcRow(val time: Long, val type: String, val uid: String, val techs: String, val ndef: String)
+
+    /** NFC-Tags der Sitzung: Typ, Technik, NDEF-Größe. Die UID nur gekürzt, der NDEF-Inhalt nie. */
+    fun setNfc(rows: List<NfcRow>) {
+        if (!on) return
+        val items = rows.take(20).joinToString(",") {
+            "{\"t\":${it.time},\"ty\":${q(it.type)},\"u\":${q(it.uid)},\"te\":${q(it.techs)},\"nd\":${q(it.ndef)}}"
+        }
+        nfc = "{\"at\":${now()},\"tags\":[$items]}"
+    }
+
     class NetRow(val app: String, val ip: String, val port: Int, val proto: String, val state: String)
 
     fun setNet(rows: List<NetRow>) {
@@ -162,6 +174,6 @@ object Live {
     }
 
     fun json(): String =
-        "{\"now\":${now()},\"wifi\":$wifi,\"gps\":$gps,\"mag\":$mag,\"sound\":$sound,\"ble\":$ble,\"cell\":$cell,\"net\":${if (shareNet) net else "null"},\"alt\":$alt," +
+        "{\"now\":${now()},\"wifi\":$wifi,\"gps\":$gps,\"mag\":$mag,\"sound\":$sound,\"ble\":$ble,\"cell\":$cell,\"nfc\":$nfc,\"net\":${if (shareNet) net else "null"},\"alt\":$alt," +
             "\"cam\":${if (shareCam) cam else "null"},\"dns\":${if (shareNet) dnsJson() else "null"},\"netShare\":$shareNet,\"camShare\":$shareCam}"
 }

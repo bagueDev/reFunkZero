@@ -149,6 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 6px;bord
 <section class="card" id="cs"><h2>Schall<button class="dl" onclick="csv('sound')">CSV speichern</button></h2><div class="big" id="sv">–</div><div class="sub" id="sl"></div><canvas id="snd" width="800" height="240"></canvas><canvas id="fq" width="800" height="300" style="margin-top:8px"></canvas><div class="hint">Frequenzbild: links tief, rechts hoch (0 bis 22 kHz), Linie = stärkster Ton</div><canvas id="spg" width="480" height="160" style="margin-top:8px"></canvas><div class="hint">Spektrogramm 0 bis 22 kHz (links tief, rechts hoch), neueste Zeile unten</div></section>
 <section class="card" id="cb"><h2>Bluetooth (BLE)<button class="dl" onclick="csv('ble')">CSV speichern</button></h2><div class="sub" id="bt"></div><canvas id="radar" width="560" height="560" style="max-width:560px;margin:8px auto"></canvas><div class="hint" id="rh"></div><table id="bl"></table><div class="hint">Nur Name, Signalstärke und Tracker-Treffer, keine Geräteadressen</div></section>
 <section class="card" id="cc"><h2>Mobilfunk<button class="dl" onclick="csv('cell')">CSV speichern</button></h2><div class="big" id="cv">–</div><div class="sub" id="cl"></div><canvas id="cellc" width="800" height="300"></canvas><table id="ct"></table><div class="hint">Keine Zell-Kennungen, nur Technik und Signal</div></section>
+<section class="card" id="cf"><h2>NFC<button class="dl" onclick="csv('nfc')">CSV speichern</button></h2><div class="sub" id="fl"></div><div class="scr"><table id="ft"></table></div><div class="hint">Nur Tags, die auf dem Handy im NFC-Tab gelesen wurden, solange die Web-Ansicht an ist. UID gekürzt, kein NDEF-Inhalt.</div></section>
 <section class="card" id="ck"><h2>Kamera (Live-Bild)</h2><canvas id="camc" width="640" height="480" style="display:none"></canvas><div class="sub" id="kl"></div><div class="hint">Bild des Handys aus der IR-Kamera-Ansicht (Sensor &gt; IR), unverschlüsselt im WLAN. Es wird nichts gespeichert. Helle Punkte (IR-LEDs) erscheinen hier weiß.</div></section>
 <section class="card" id="cn"><h2>Netz-Verbindungen<button class="dl" onclick="csv('net')">CSV speichern</button></h2><div class="sub" id="nl"></div><div class="scr"><table id="nt"></table></div></section>
 <section class="card" id="cd"><h2>DNS-Log (Namensanfragen)<button class="dl" onclick="csv('dns')">CSV speichern</button></h2><div class="sub" id="dl2"></div><div class="scr"><table id="dt"></table></div></section>
@@ -216,6 +217,7 @@ function csv(k){var d=LAST&&LAST[k];if(!d){alert('Noch keine Daten für diese Ka
  if(k=='mag')t=rowsOf(['nr','feldstaerke_ut'],d.hist.map(function(v,i){return [i,v]}));
  if(k=='sound')t=rowsOf(['nr','pegel_dba_geschaetzt'],d.hist.map(function(v,i){return [i,v]}));
  if(k=='ble')t=rowsOf(['name','signal_dbm','tracker','zuletzt_vor_s'],d.devs.map(function(x){return [x.n,x.r,x.t,x.age]}));
+ if(k=='nfc')t=rowsOf(['zeit','typ','uid_gekuerzt','technik','ndef'],d.tags.map(function(x){return [new Date(x.t).toLocaleString('de-DE'),x.ty,x.u,x.te,x.nd]}));
  if(k=='cell')t=rowsOf(['technik','verbunden','pegel_dbm','level'],d.cells.map(function(x){return [x.t,x.reg?1:0,x.dbm,x.lv]}));
  if(k=='alt')t=rowsOf(['nr','hoehe_rel_m'],d.hist.map(function(v,i){return [i,v]}));
  if(k=='dns'){d=LAST.dns;if(!d||!d.rows.length){alert('Noch keine DNS-Daten.');return}t=rowsOf(['name','anfragen','gesperrt','zuletzt_vor_s'],d.rows.map(function(x){return [x.d,x.c,x.b,x.age]}))}
@@ -244,6 +246,9 @@ function cell(d,now){document.getElementById('cc').className='card'+(fresh(d,now
  document.getElementById('cv').textContent=d.dbm!=null?d.dbm+' dBm':'kein Pegel';document.getElementById('cl').textContent=(d.op||'-')+', '+d.nt+(d.level>=0?', Level '+d.level+'/4':'');
  line('cellc',d.hist.map(function(v){return v==null?-120:v}),-120,-50,'#ba68c8');
  t.innerHTML='<tr><td><b>Technik</b></td><td><b>Status</b></td><td><b>dBm</b></td></tr>'+d.cells.map(function(x){return '<tr><td>'+esc(x.t)+'</td><td>'+(x.reg?'verbunden':'Nachbarzelle')+'</td><td>'+(x.dbm!=null?x.dbm:'-')+'</td></tr>'}).join('')}
+function nfc(d,now){var t=document.getElementById('ft'),l=document.getElementById('fl');if(!d||!d.tags.length){l.textContent='Noch kein Tag gelesen. Auf dem Handy den Tab NFC öffnen und einen Tag ans Gerät halten.';t.innerHTML='';return}
+ l.textContent=d.tags.length+' Tag(s) in dieser Sitzung';
+ t.innerHTML='<tr><td><b>Zeit</b></td><td><b>Typ</b></td><td><b>UID</b></td><td><b>NDEF</b></td></tr>'+d.tags.map(function(x){return '<tr><td>'+new Date(x.t).toLocaleTimeString('de-DE')+'</td><td>'+esc(x.ty)+'<br><small>'+esc(x.te)+'</small></td><td>'+esc(x.u)+'</td><td>'+esc(x.nd)+'</td></tr>'}).join('')}
 function net(d,now,share,dd){var s=document.getElementById('cn'),t=document.getElementById('nt'),l=document.getElementById('nl'),k=document.getElementById('cd'),u=document.getElementById('dt'),m=document.getElementById('dl2');
  if(!share){s.className='card old';k.className='card old';t.innerHTML='';u.innerHTML='';
   l.textContent='Gesperrt. In der App: Menü > Web-Ansicht > „Netz-Verbindungen“ freigeben.';m.textContent='Gesperrt (gleiche Freigabe wie die Netz-Verbindungen).';return}
@@ -257,7 +262,7 @@ function net(d,now,share,dd){var s=document.getElementById('cn'),t=document.getE
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tick(){fetch('/api'+T,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
  LAST=d;document.getElementById('st').textContent='live, '+new Date().toLocaleTimeString();
- wifi(d.wifi,d.now);sky(d.gps,d.now);mag(d.mag,d.now);alt(d.alt,d.now);snd(d.sound,d.now);fq(d.sound&&fresh(d.sound,d.now)?d.sound:null);ble(d.ble,d.now);cell(d.cell,d.now);camv(d.cam,d.now,d.camShare);net(d.net,d.now,d.netShare,d.dns)}).catch(function(){document.getElementById('st').textContent='keine Verbindung zum Handy'})}
+ wifi(d.wifi,d.now);sky(d.gps,d.now);mag(d.mag,d.now);alt(d.alt,d.now);snd(d.sound,d.now);fq(d.sound&&fresh(d.sound,d.now)?d.sound:null);ble(d.ble,d.now);cell(d.cell,d.now);nfc(d.nfc,d.now);camv(d.cam,d.now,d.camShare);net(d.net,d.now,d.netShare,d.dns)}).catch(function(){document.getElementById('st').textContent='keine Verbindung zum Handy'})}
 tick();setInterval(tick,1000);
 </script></body></html>"""
 }

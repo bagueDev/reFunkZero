@@ -207,6 +207,7 @@ class NfcTab(private val act: Activity) : Tab {
     private var lastBtName: String? = null
 
     private val history = ArrayList<Entry>()
+    private val webRows = ArrayList<Live.NfcRow>()
     private val historyFile = java.io.File(act.filesDir, "nfc_history.json")
 
     private fun loadHistory() {
@@ -238,6 +239,8 @@ class NfcTab(private val act: Activity) : Tab {
 
     fun clearHistory() {
         history.clear()
+        webRows.clear()
+        Live.setNfc(webRows)
         adapter.items = ArrayList(history)
         detail.text = detailHint
         historyFile.delete()
@@ -291,6 +294,7 @@ class NfcTab(private val act: Activity) : Tab {
         writeLine?.let { text.append("SCHREIBEN:   $it\n\n") }
         val uid = tag.id.toHex(":")
         val typeLine = StringBuilder()
+        var ndefSum = "nicht unterstützt"
         val techs = tag.techList.map { it.substringAfterLast('.') }
         text.append("UID:        $uid  (${tag.id.size} Byte)\n")
         text.append("Technik:    ${techs.joinToString(", ")}\n")
@@ -344,6 +348,7 @@ class NfcTab(private val act: Activity) : Tab {
         if (ndef != null) {
             text.append("NDEF:       ${ndef.type}\n")
             text.append("            ${if (ndef.isWritable) "beschreibbar" else "schreibgeschützt"}, max ${ndef.maxSize} Byte\n")
+            ndefSum = "${ndef.type.substringAfterLast('.')}, ${if (ndef.isWritable) "beschreibbar" else "schreibgeschützt"}, max ${ndef.maxSize} Byte"
             try {
                 ndef.connect()
                 val msg = ndef.ndefMessage
@@ -351,6 +356,7 @@ class NfcTab(private val act: Activity) : Tab {
                     text.append("            (leer)\n")
                 } else {
                     text.append("            ${msg.records.size} Record(s), ${msg.byteArrayLength} Byte\n")
+                    ndefSum += ", ${msg.records.size} Record(s), ${msg.byteArrayLength} Byte"
                     appendRecords(text, msg, 0)
                 }
             } catch (e: Exception) {
@@ -360,6 +366,7 @@ class NfcTab(private val act: Activity) : Tab {
             }
         } else if (NdefFormatable.get(tag) != null) {
             text.append("NDEF:       nicht formatiert (aber formatierbar)\n")
+            ndefSum = "nicht formatiert (formatierbar)"
         } else {
             text.append("NDEF:       nicht unterstützt\n")
         }
@@ -384,6 +391,11 @@ class NfcTab(private val act: Activity) : Tab {
         val entry = Entry(System.currentTimeMillis(), uid, typeLine.toString(), text.toString())
         act.runOnUiThread {
             history.add(0, entry)
+            // Web-Ansicht: UID nur gekürzt (letztes Byte), NDEF-Inhalt nie
+            val shortUid = (0 until tag.id.size - 1).joinToString(":") { "••" } + (if (tag.id.size > 1) ":" else "") + uid.takeLast(2)
+            webRows.add(0, Live.NfcRow(entry.time, guess, shortUid, techs.joinToString(", "), ndefSum))
+            while (webRows.size > 20) webRows.removeAt(webRows.size - 1)
+            Live.setNfc(webRows)
             if (history.size > 200) history.removeAt(history.size - 1)
             adapter.items = ArrayList(history)
             saveHistory()
