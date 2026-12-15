@@ -127,3 +127,7 @@ Fernbedienung (IR-Codes am Fernseher), der GPS-Fix und die IR-Kamera. Noch nicht
 geprüft: NFC-Schreiben auf einen echten Tag und die Ultraschall-Erkennung.
 
 Nur zum Lernen und für eigene Geräte und Netze.
+
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Nutzen, ändern und weitergeben ist ausdrücklich erlaubt.
