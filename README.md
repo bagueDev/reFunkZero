@@ -12,6 +12,25 @@ Samsung Galaxy Note 4 (SM-N910F, Android 6.0.1, API 23).
 
 Ausführliche Anleitung: **[HANDBUCH.md](HANDBUCH.md)**
 
+## Die Idee dahinter
+
+Sie sagten: „Dein Handy ist zu alt.“
+Sie sagten: „Das braucht man nicht mehr.“
+Sie sagten: „Die Software wird nicht mehr unterstützt.“
+Sie sagten: „Die Hardware ist zu schwach, kauf was Neues.“
+
+Aber in diesem Handy stecken immer noch WLAN, GPS, NFC, Bluetooth, Mobilfunk,
+Mikrofon, Kamera, Magnetfeld- und Drucksensor, eine IR-LED und ein Prozessor.
+Das ist ein ganzes Funklabor, und es liegt in der Schublade.
+
+Alt heißt nicht kaputt. Veraltet ist meistens nur die Software, die Hardware kann
+noch lange mehr, als man ihr zutraut. Man muss ihr nur eine Aufgabe geben.
+reFunkZero ist der Beweis, dass man für den Einstieg in Funk und Messtechnik kein
+teures Spezialgerät braucht: Neugier, ein ausgedientes Smartphone und ein
+USB-Kabel reichen.
+
+Nicht wegwerfen. Weiterbauen.
+
 ## Funktionen
 
 | Tab | Was er kann |
