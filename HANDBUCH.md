@@ -60,6 +60,27 @@ Verlauf merkt sich die letzten Tags.
 - MIFARE Classic wird nie formatiert, es wird kein Schreibschutz gesetzt.
 - Bankkarten werden nicht ausgelesen, es werden keine Befehle an Karten gesendet.
 
+**NFC-Postkarte:** „Auf Tag schreiben“ → **Postkarte**. Absender (optional) und Nachricht
+eintippen, das Datum trägt die App automatisch ein. Gespeichert wird ein einziger
+Text-Eintrag (UTF-8, Sprache „de“), z. B.:
+
+    Von: Anna
+    Datum: 15.12.2026
+
+    Hallo! Schön, dass du da warst.
+
+Ein Zähler zeigt die Größe in Byte. Zum Vergleich: NTAG213 fasst etwa 137 Byte, NTAG215
+etwa 492, NTAG216 etwa 868. Zum Lesen den Tag einfach ans Handy halten, die Postkarte
+erscheint im NFC-Tab, jedes Handy mit NFC zeigt den Text ebenfalls an. Schreiben
+funktioniert nur auf leere oder freigegebene NTAG-/Ultralight-Tags, nicht auf Bankkarten.
+Wichtig: Jeder mit einem NFC-Handy kann den Text lesen, schreibe nichts Geheimes hinein.
+
+**Warum nicht auf Bankkarten?** Eine Bank- oder Kreditkarte enthält einen geschützten
+Chip (Secure Element). Seine Daten lassen sich ohne die Schlüssel der Bank weder
+überschreiben noch umprogrammieren, und die App versucht es nicht. Wer eine
+Postkarte im Kartenformat will, kauft leere NFC-Karten (NTAG213/215, wenige Cent bis
+ein Euro pro Stück).
+
 ### BLE
 Radar der Bluetooth-LE-Geräte in der Nähe nach Signalstärke (nah/fern). Bekannte
 Tracker-Typen werden markiert. Es werden keine Geräte gekoppelt oder verbunden.

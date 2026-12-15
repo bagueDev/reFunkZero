@@ -56,4 +56,12 @@ object WriteUtil {
         return if ("://" in s || lower.startsWith("tel:") || lower.startsWith("mailto:") ||
             lower.startsWith("sms:") || lower.startsWith("geo:")) s else "https://$s"
     }
+
+    /** Text einer NFC-Postkarte: optional "Von:", Datum, Leerzeile, Nachricht. */
+    fun postcardText(sender: String, message: String, date: String): String {
+        val sb = StringBuilder()
+        if (sender.isNotBlank()) sb.append("Von: ").append(sender.trim()).append('\n')
+        sb.append("Datum: ").append(date).append("\n\n").append(message.trim())
+        return sb.toString()
+    }
 }

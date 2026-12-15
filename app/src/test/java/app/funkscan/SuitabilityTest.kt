@@ -56,6 +56,8 @@ class SuitabilityTest {
         assertEquals("https://example.org/licht", WriteUtil.normalizeUrl(" example.org/licht "))
         assertEquals("http://192.168.0.5/on", WriteUtil.normalizeUrl("http://192.168.0.5/on"))
         assertEquals("tel:+491234", WriteUtil.normalizeUrl("tel:+491234"))
+        assertEquals("Von: Anna\nDatum: 15.12.2026\n\nHallo Ü", WriteUtil.postcardText(" Anna ", " Hallo Ü ", "15.12.2026"))
+        assertEquals("Datum: 15.12.2026\n\nHi", WriteUtil.postcardText("  ", "Hi", "15.12.2026"))
         assertEquals("https://localhost:8123/x", WriteUtil.normalizeUrl("localhost:8123/x"))
     }
 }

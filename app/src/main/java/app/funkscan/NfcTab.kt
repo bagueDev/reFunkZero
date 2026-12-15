@@ -86,16 +86,48 @@ class NfcTab(private val act: Activity) : Tab {
         val rText = RadioButton(act).apply { text = "Text"; id = 1 }
         val rUrl = RadioButton(act).apply { text = "Link"; id = 2 }
         group.addView(rText)
+        val rPost = RadioButton(act).apply { text = "Postkarte"; id = 3 }
         group.addView(rUrl)
+        group.addView(rPost)
         group.check(2)
+        val sender = EditText(act).apply { hint = "Absender (optional)"; visibility = View.GONE }
         val input = EditText(act).apply { hint = "z. B. https://beispiel.de/licht" }
-        group.setOnCheckedChangeListener { _, id -> input.hint = if (id == 2) "z. B. https://beispiel.de/licht" else "Text" }
+        val counter = TextView(act).apply { textSize = 12f; setTextColor(android.graphics.Color.GRAY) }
+        fun dateStr() = java.text.SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY).format(java.util.Date())
+        fun buildMsg(id: Int): NdefMessage {
+            val str = input.text.toString().trim()
+            return when (id) {
+                2 -> NdefMessage(NdefRecord.createUri(WriteUtil.normalizeUrl(str)))
+                3 -> NdefMessage(NdefRecord.createTextRecord("de", WriteUtil.postcardText(sender.text.toString(), str, dateStr())))
+                else -> NdefMessage(NdefRecord.createTextRecord(null, str))
+            }
+        }
+        fun updateCounter() {
+            counter.text = try {
+                val n = buildMsg(group.checkedRadioButtonId).byteArrayLength
+                "$n Byte (passt auf NTAG213 ab ca. 137, NTAG215 ca. 492, NTAG216 ca. 868 Byte)"
+            } catch (_: Exception) { "" }
+        }
+        val watcher = object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) = updateCounter()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        }
+        input.addTextChangedListener(watcher)
+        sender.addTextChangedListener(watcher)
+        group.setOnCheckedChangeListener { _, id ->
+            sender.visibility = if (id == 3) View.VISIBLE else View.GONE
+            input.hint = when (id) { 2 -> "z. B. https://beispiel.de/licht"; 3 -> "Nachricht (Datum wird automatisch eingetragen)"; else -> "Text" }
+            updateCounter()
+        }
         val over = CheckBox(act).apply { text = "Vorhandene Daten überschreiben" }
         val box = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(act.dp(20), act.dp(12), act.dp(20), 0)
             addView(group)
+            addView(sender)
             addView(input)
+            addView(counter)
             addView(over)
         }
         AlertDialog.Builder(act)
@@ -106,9 +138,7 @@ class NfcTab(private val act: Activity) : Tab {
                 if (str.isEmpty()) {
                     Toast.makeText(act, "Bitte etwas eingeben", Toast.LENGTH_SHORT).show()
                 } else try {
-                    val msg = if (group.checkedRadioButtonId == 2)
-                        NdefMessage(NdefRecord.createUri(WriteUtil.normalizeUrl(str)))
-                    else NdefMessage(NdefRecord.createTextRecord(null, str))
+                    val msg = buildMsg(group.checkedRadioButtonId)
                     overwriteAllowed = over.isChecked
                     pendingWrite = msg
                     writeBtn.text = "Schreibmodus abbrechen"
@@ -454,7 +484,8 @@ class NfcTab(private val act: Activity) : Tab {
                         val langLen = p[0].toInt() and 0x3F
                         val lang = String(p, 1, langLen, Charsets.US_ASCII)
                         val cs = if (utf16) Charsets.UTF_16 else Charsets.UTF_8
-                        sb.append(pad).append("   Text [$lang]: ${String(p, 1 + langLen, p.size - 1 - langLen, cs)}\n")
+                        val txt = String(p, 1 + langLen, p.size - 1 - langLen, cs).replace("\n", "\n$pad       ")
+                        sb.append(pad).append("   Text [$lang]: $txt\n")
                     }
                     tnf == NdefRecord.TNF_WELL_KNOWN && type.contentEquals(NdefRecord.RTD_URI) -> {
                         val u: Uri? = r.toUri()
