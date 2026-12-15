@@ -51,6 +51,8 @@ Zugangscode oder QR-Code.
 ## Screenshots
 
 <p align="center">
+<img src="docs/screenshots/wlan_kanal.png" alt="WLAN: Kanalgrafik (Namen unkenntlich)" width="220">
+<img src="docs/screenshots/netz.png" alt="Netz: Verbindungen pro App" width="220">
 <img src="docs/screenshots/sensor_schall.png" alt="Sensor: Schall" width="220">
 <img src="docs/screenshots/sensor_magnetfeld.png" alt="Sensor: Magnetfeld" width="220">
 <img src="docs/screenshots/gps.png" alt="GPS-Himmelsansicht" width="220">
