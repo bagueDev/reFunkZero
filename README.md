@@ -20,7 +20,7 @@ Ausführliche Anleitung: **[HANDBUCH.md](HANDBUCH.md)**
 | **GPS** | Satelliten-Himmelsansicht (Skyplot), Position, Eignung für Messungen |
 | **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight) |
 | **BLE** | Bluetooth-LE-Radar, Tracker-Erkennung |
-| **Mobil** | Mobilfunk-Technik und Signalstärke, ohne Zell-Kennungen |
+| **Mobil** | Mobilfunk-Technik, Signalstärke und Nachbarzellen (in der Web-Ansicht ohne Zell-Kennungen) |
 | **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |
 | **IR** | Infrarot-Fernbedienung senden (falls das Handy eine IR-LED hat) |
 | **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte |
@@ -28,6 +28,15 @@ Ausführliche Anleitung: **[HANDBUCH.md](HANDBUCH.md)**
 Dazu: **CSV- und KML-Export**, Querformat-Layout und eine **Web-Ansicht**
 (kleiner Server in der App): Live-Daten im Browser des PCs im selben WLAN, per
 Zugangscode oder QR-Code.
+
+## Screenshots
+
+<p align="center">
+<img src="docs/screenshots/sensor_schall.png" alt="Sensor: Schall" width="220">
+<img src="docs/screenshots/sensor_magnetfeld.png" alt="Sensor: Magnetfeld" width="220">
+<img src="docs/screenshots/gps.png" alt="GPS-Himmelsansicht" width="220">
+<img src="docs/screenshots/ir.png" alt="IR-Fernbedienung" width="220">
+</p>
 
 ## Grundsätze
 

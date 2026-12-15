@@ -36,6 +36,8 @@ Der **WLAN-Wächter** meldet auffällige Änderungen. Nützlich, um den besten K
 für den eigenen Router zu finden.
 
 ### GPS
+<p align="center"><img src="docs/screenshots/gps.png" alt="GPS-Himmelsansicht" width="260"></p>
+
 Himmelsansicht der Satelliten (Norden oben), Zahl der sichtbaren und der im Fix
 genutzten Satelliten. Drinnen gibt es meist keinen Fix, das ist normal.
 
@@ -52,8 +54,10 @@ Radar der Bluetooth-LE-Geräte in der Nähe nach Signalstärke (nah/fern). Bekan
 Tracker-Typen werden markiert. Es werden keine Geräte gekoppelt oder verbunden.
 
 ### Mobil
-Aktuelle Mobilfunk-Technik und Signalstärke samt Nachbarzellen. Zell-Kennungen
-werden bewusst nicht angezeigt.
+Aktuelle Mobilfunk-Technik und Signalstärke samt Nachbarzellen, mit Zell-ID, LAC
+und MCC/MNC. Das ist nur Beobachten (kein Senden, keine Funktion eines
+IMSI-Catchers). In der Web-Ansicht werden die Zell-Kennungen weggelassen, im
+CSV-Export stehen sie mit drin.
 
 ### Netz
 Vier Ansichten:
@@ -73,10 +77,18 @@ DNS (DoH) oder fest eingetragenen DNS-Servern umgehen den Log. Der Log bleibt au
 dem Gerät und kommt in den Export nur, wenn man das einschaltet.
 
 ### IR
+<p align="center"><img src="docs/screenshots/ir.png" alt="IR-Fernbedienung" width="260"></p>
+
 Sendet Fernbedienungs-Codes über die IR-LED des Handys (nur wenn vorhanden, beim
 Note 4 ja). Gedacht für eigene Geräte, z. B. den eigenen Fernseher.
 
 ### Sensor
+<p align="center"><img src="docs/screenshots/sensor_magnetfeld.png" alt="Magnetfeld" width="260"></p>
+
+<p align="center"><img src="docs/screenshots/sensor_hoehe.png" alt="Höhe" width="260"></p>
+
+<p align="center"><img src="docs/screenshots/sensor_schall.png" alt="Schall" width="260"></p>
+
 Vier Unterreiter:
 - **Magnetfeld** – Feldstärke in µT. Erdfeld normal ist 25–65 µT; Metall, Magnete
   und Strom verändern den Wert. „Nullen“ setzt den Bezugspunkt, optional mit Ton.
