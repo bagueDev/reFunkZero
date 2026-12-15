@@ -134,6 +134,21 @@ Vier Unterreiter:
   Referenzgerät an (Handy-Mikrofone sind nur Schätzer, nicht für amtliche
   Messungen). **Karte** zeichnet eine Lärmkarte mit GPS-Position.
 
+### Gerät
+
+Zeigt den Zustand des Handys selbst, aktualisiert alle 2 Sekunden, solange der Tab offen ist:
+
+- **Akku:** Ladestand, Status, Quelle (USB am PC oder Netzteil), **Ladestrom in mA** mit Leistung in Watt
+  und einer Einordnung („sehr langsam“ bis „schnell“), Spannung, Temperatur, Zustand und ein Verlauf der
+  letzten 3 Minuten. Ein USB-Anschluss am PC liefert oft nur rund 500 mA, ein Netzteil mehr.
+- **Arbeitsspeicher:** frei und belegt, ob Android gerade knapp an Speicher ist, und was die App selbst braucht.
+- **Speicher:** Platz im Gerät und, falls vorhanden, auf der SD-Karte.
+- **Prozessor:** Kerne und aktueller Takt je Kern (nur, wenn das System ihn freigibt).
+- **System:** Android-Version, Sicherheits-Patchstand, Modell, Display und Laufzeit seit dem Start.
+
+Der Tab braucht keine Berechtigung und sendet nichts. Wie der Ladestrom gemeldet wird, hängt vom Hersteller
+ab (manche melden mA, andere µA); die App rechnet das um. Meldet ein Gerät den Wert gar nicht, steht das dort.
+
 ## 4. Export
 
 Menü oder Knopf **Export (CSV + KML)** schreibt die gesammelten Daten in eine

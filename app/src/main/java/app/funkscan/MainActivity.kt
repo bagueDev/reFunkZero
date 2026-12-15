@@ -76,7 +76,7 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         title = "reFunkZero"
 
-        tabs = listOf(WifiTab(this), GpsTab(this), NfcTab(this), BleTab(this), CellTab(this), NetTab(this), IrTab(this), SensorTab(this))
+        tabs = listOf(WifiTab(this), GpsTab(this), NfcTab(this), BleTab(this), CellTab(this), NetTab(this), IrTab(this), SensorTab(this), DeviceTab(this))
         current = savedInstanceState?.getInt("tab") ?: 0
 
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
