@@ -75,7 +75,11 @@ Die fertige, signierte APK gibt es unter
 
 SHA-256 zum Prüfen des Downloads:
 
-    854f366a05c66079aa10ca42954b66d2c7d35fc203c88a32a5f4851d1152e37e  reFunkZero-0.0.1.apk
+    697f442c81e833ecdc92a5761d9b53ed8a25163f5b14a9ed3bf5619984e6d0fd  reFunkZero-0.0.1.apk
+
+Signiert mit dem Schlüssel `CN=bagueDev`, Zertifikat-SHA-256:
+
+    58fb5ab8a5c01a80d910dab49fa69d6e7ec823ee75c913f2902989251f36217e
 
 Installation:
 
