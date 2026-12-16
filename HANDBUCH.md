@@ -136,8 +136,8 @@ Sechs Unterreiter:
 - **Stimme** (Stimmgerät) – erkennt den Grundton aus dem Mikrofon (ca. 50–1200 Hz), zeigt Note,
   Frequenz und die Abweichung in **Cent** auf einer Skala (grün = gestimmt, ±5 Cent). Der Kammerton
   (A4) ist wählbar (432–444 Hz). Einen einzelnen Ton spielen, nah ans Mikrofon, Umgebung ruhig.
-  Das Mikrofon wird nur ausgewertet, nichts aufgenommen. Hinweis: Die Erkennung ist mit
-  Testtönen geprüft; Praxistests mit Instrumenten stehen noch aus.
+  Das Mikrofon wird nur ausgewertet, nichts aufgenommen. Geprüft mit Testtönen und an einer
+  Gitarre (Ergebnis stimmte mit einem Referenz-Stimmgerät überein).
 - **Bewegung** (Bewegungszähler) – zählt, wie oft sich im Kamerabild etwas bewegt (z. B. am
   Futterplatz oder an einer Tür), mit Zeitpunkten und einem Verlauf je Stunde der letzten 24 h.
   **Empfindlichkeit** (hoch/mittel/niedrig) bestimmt die Mindestgröße der Bewegung; nach einem
