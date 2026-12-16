@@ -3,7 +3,7 @@
 <h1 align="center">reFunkZero</h1>
 
 <p align="center"><b>Altes Handy, neues Leben: Funk-Werkzeug für ausgediente Smartphones.</b><br>
-von bagueDev · Version 0.0.2</p>
+von bagueDev · Version 0.0.3</p>
 
 reFunkZero macht aus einem alten Android-Handy ein Scan- und Analysewerkzeug für
 Funk und Sensoren. Gedacht als Demo: Was geht mit alter Hardware, wenn man sich
@@ -81,11 +81,11 @@ Gerätenamen im Bild unkenntlich gemacht):
 
 Die fertige, signierte APK gibt es unter
 **[Releases](https://github.com/bagueDev/reFunkZero/releases/latest)**:
-`reFunkZero-0.0.2.apk` (etwa 0,8 MB, Android 6.0 oder neuer).
+`reFunkZero-0.0.3.apk` (etwa 0,8 MB, Android 6.0 oder neuer).
 
 SHA-256 zum Prüfen des Downloads:
 
-    888aff9a34222a4217c5ca9d758480a48088fd804f4e5ec1ec3ba8ad0d252ca7  reFunkZero-0.0.2.apk
+    32d34e4a89e21fdb3589323b18679a5e72d3dfeb983504ab9ecb8799b2973d89  reFunkZero-0.0.3.apk
 
 Signiert mit dem Schlüssel `CN=bagueDev`, Zertifikat-SHA-256:
 
@@ -100,7 +100,7 @@ Installation:
 3. Installieren, öffnen, Berechtigungen (Standort, Kamera, Mikrofon, Speicher)
    erlauben. Mehr dazu im [Handbuch](HANDBUCH.md).
 
-Per Kabel geht es auch: `adb install -r reFunkZero-0.0.2.apk`.
+Per Kabel geht es auch: `adb install -r reFunkZero-0.0.3.apk`.
 
 Die App ist nicht im Play Store. Sie schickt keine Daten an Dritte, keine Werbung,
 kein Tracking. Netzwerkverkehr gibt es nur, wenn du ihn einschaltest: die
@@ -122,7 +122,7 @@ AGP 8.5.2, Gradle 8.7, minSdk 23, targetSdk 34. Quellcode:
 
 ## Stand
 
-Version 0.0.2 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
+Version 0.0.3 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
 Fernbedienung (IR-Codes am Fernseher), der GPS-Fix und die IR-Kamera. Noch nicht auf dem Gerät
 geprüft: NFC-Schreiben auf einen echten Tag und die Ultraschall-Erkennung.
 
