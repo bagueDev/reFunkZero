@@ -214,7 +214,20 @@ class BleTab(private val act: Activity) : Tab {
         }
     }
 
+    /** Ab Android 12 (API 31) sind BLUETOOTH_SCAN/CONNECT Laufzeit-Berechtigungen; davor gibt es nichts abzufragen. */
+    private var askedBt = false
+
     private fun ensureScanning() {
+        val missingBt = BlePerms.needed(android.os.Build.VERSION.SDK_INT)
+            .filter { act.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missingBt.isNotEmpty()) {
+            if (!askedBt) { // nur einmal fragen; danach zeigt der Tab den Hinweis, bis die Berechtigung in den App-Einstellungen erteilt wird
+                askedBt = true
+                act.requestPermissions(missingBt.toTypedArray(), 2)
+            }
+            status.text = "Bluetooth-Berechtigung fehlt (ab Android 12: „Geräte in der Nähe“ erlauben)."
+            return
+        }
         if (act.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             status.text = "Standort-Berechtigung fehlt (Android 6 braucht sie für BLE-Scans)."
             return
