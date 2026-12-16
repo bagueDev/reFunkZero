@@ -151,6 +151,7 @@ class MainActivity : Activity() {
         menu.add(0, 1, 0, "Export (CSV + KML)").setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         menu.add(0, 2, 1, "Logs löschen")
         menu.add(0, 4, 2, "Web-Ansicht")
+        menu.add(0, 6, 3, if (station) "Station-Modus beenden" else "Station-Modus")
         menu.add(0, 5, 3, if (Pal.dark) "Helles Design" else "Dunkles Design")
         menu.add(0, 3, 4, "Info")
         return true
@@ -160,6 +161,19 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         tabs.filterIsInstance<NetTab>().forEach { it.onVpnResult(requestCode, resultCode) }
+    }
+
+    private var station = false
+
+    /**
+     * Station-Modus: Fenster stark dimmen (der Bildschirm bleibt ohnehin an, sonst stoppen Kamera und Mikrofon).
+     * Nur für dieses Fenster, die Systemhelligkeit bleibt unverändert.
+     */
+    private fun setStation(on: Boolean) {
+        station = on
+        val lp = window.attributes
+        lp.screenBrightness = if (on) 0.04f else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        window.attributes = lp
     }
 
     override fun onDestroy() {
@@ -261,6 +275,16 @@ class MainActivity : Activity() {
         }
         4 -> { showWebDialog(); true }
         5 -> { Pal.save(this, !Pal.dark); recreate(); true }
+        6 -> {
+            setStation(!station)
+            item.title = if (station) "Station-Modus beenden" else "Station-Modus"
+            Toast.makeText(
+                this,
+                if (station) "Station-Modus an: Bildschirm gedimmt (bleibt an). Handy hinlegen, am Strom lassen." else "Station-Modus aus",
+                Toast.LENGTH_LONG
+            ).show()
+            true
+        }
         3 -> {
             AlertDialog.Builder(this)
                 .setTitle("reFunkZero")

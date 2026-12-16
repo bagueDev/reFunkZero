@@ -61,6 +61,8 @@ object LogStore {
     val cell = ArrayDeque<CellObs>()
     val noise = ArrayDeque<NoiseObs>()
     val net = ArrayDeque<NetObs>()
+    /** Zeitpunkte erkannter Bewegungen (Bewegungszähler), nur Zeiten, keine Bilder. */
+    val motion = ArrayDeque<Long>()
     /** Netz-Log nur auf ausdrücklichen Wunsch in den Export aufnehmen (zeigt, was das Handy tut). */
     var netExport = false
     var gpsFix: Location? = null
@@ -91,7 +93,13 @@ object LogStore {
         net.addLast(o)
     }
 
+    fun addMotion(t: Long) {
+        if (motion.size >= MAX) motion.removeFirst()
+        motion.addLast(t)
+    }
+
     fun clear() {
+        motion.clear()
         net.clear()
         noise.clear()
         cell.clear()

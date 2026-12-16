@@ -118,12 +118,19 @@ class DeviceTab(private val act: Activity) : Tab {
 
     private fun fraction(used: Long, total: Long) = if (total > 0) used.toFloat() / total else 0f
 
+    private var lPct = -1; private var lStatus = ""; private var lPlug = ""; private var lMa: Int? = null
+    private var lW: Float? = null; private var lTemp: Float? = null
+    private var lRamFree = 0L; private var lRamTot = 0L; private var lIntFree = 0L; private var lIntTot = 0L
+    private var lCpu: List<Int> = emptyList()
+
     private fun update() {
         updateBattery()
         updateRam()
         updateStorage()
         updateCpu()
         updateSystem()
+        val mb = 1048576L
+        Live.setDevice(lPct, lStatus, lPlug, lMa, lW, lTemp, lRamFree / mb, lRamTot / mb, lIntFree / mb, lIntTot / mb, lCpu, currentHist)
     }
 
     private fun updateBattery() {
@@ -144,6 +151,10 @@ class DeviceTab(private val act: Activity) : Tab {
         val ma = DeviceMath.currentMa(raw)
         val charging = status == 2
 
+        lPct = pct; lStatus = DeviceMath.statusText(status); lPlug = DeviceMath.plugText(plugged)
+        lMa = if (raw != 0L) ma else null
+        lW = if (raw != 0L && mv > 0) DeviceMath.watts(ma, mv).toFloat() else null
+        lTemp = if (temp >= 0) temp / 10f else null
         battBig.text = (if (pct >= 0) "$pct %" else "? %") + "   " + DeviceMath.statusText(status)
         val col = when {
             pct in 0..15 -> Color.rgb(0xC6, 0x28, 0x28)
@@ -177,6 +188,7 @@ class DeviceTab(private val act: Activity) : Tab {
         am.getMemoryInfo(mi)
         val total = mi.totalMem
         val used = total - mi.availMem
+        lRamFree = mi.availMem; lRamTot = total
         ramBig.text = DeviceMath.fmtBytes(mi.availMem) + " frei von " + DeviceMath.fmtBytes(total)
         val f = fraction(used, total)
         ramBar.set(f, if (mi.lowMemory || f > 0.9f) Color.rgb(0xC6, 0x28, 0x28) else if (f > 0.75f) Color.rgb(0xEF, 0x8F, 0x00) else Color.rgb(0x00, 0x69, 0x5C))
@@ -196,6 +208,7 @@ class DeviceTab(private val act: Activity) : Tab {
         val internal = stat(Environment.getDataDirectory().path)
         if (internal != null) {
             sb.append("Intern:  ${DeviceMath.fmtBytes(internal.second)} frei von ${DeviceMath.fmtBytes(internal.first)}")
+            lIntFree = internal.second; lIntTot = internal.first
             storBar.set(fraction(internal.first - internal.second, internal.first), Color.rgb(0x00, 0x69, 0x5C))
         } else sb.append("Intern:  nicht lesbar")
         val dirs = try { act.getExternalFilesDirs(null) } catch (e: Exception) { null }
@@ -210,11 +223,13 @@ class DeviceTab(private val act: Activity) : Tab {
         val n = Runtime.getRuntime().availableProcessors()
         val sb = StringBuilder("Kerne:   $n   (${Build.SUPPORTED_ABIS.firstOrNull() ?: "?"})\n")
         var any = false
+        val mhz = ArrayList<Int>()
         for (c in 0 until n) {
             val cur = readLong("/sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq")
             val max = readLong("/sys/devices/system/cpu/cpu$c/cpufreq/cpuinfo_max_freq")
             if (cur != null) {
                 any = true
+                mhz += (cur / 1000).toInt()
                 sb.append("Kern $c:  ${DeviceMath.fmtMHz(cur)}")
                 if (max != null) sb.append(" von ${DeviceMath.fmtMHz(max)}")
                 sb.append('\n')
@@ -223,6 +238,7 @@ class DeviceTab(private val act: Activity) : Tab {
                 break
             }
         }
+        lCpu = mhz
         sb.append("Chip:    ${Build.HARDWARE}")
         cpuInfo.text = sb.toString().trimEnd()
     }

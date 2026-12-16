@@ -48,7 +48,8 @@ object Exporter {
         val noise = ArrayList(LogStore.noise)
         val netLog = if (LogStore.netExport) ArrayList(LogStore.net) else ArrayList()
         val dnsLog = if (LogStore.netExport) DnsLog.snapshot() else emptyList()
-        if (wifi.isEmpty() && gps.isEmpty() && cells.isEmpty() && noise.isEmpty() && netLog.isEmpty() && dnsLog.isEmpty()) return "Nichts zu exportieren: Logs sind leer."
+        val motion = ArrayList(LogStore.motion)
+        if (wifi.isEmpty() && gps.isEmpty() && cells.isEmpty() && noise.isEmpty() && netLog.isEmpty() && dnsLog.isEmpty() && motion.isEmpty()) return "Nichts zu exportieren: Logs sind leer."
 
         val dir = outDir(ctx)
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -104,6 +105,14 @@ object Exporter {
                     val p = o.pos
                     w.write(listOf(iso(o.time), num(o.dbA, 1), num(p?.lat), num(p?.lon), num(p?.acc, 1), p?.source ?: "").joinToString(",") + "\n")
                 }
+            }
+            files += f
+        }
+        if (motion.isNotEmpty()) {
+            val f = File(dir, "bewegung_$stamp.csv")
+            f.bufferedWriter(Charsets.UTF_8).use { w ->
+                w.write("zeit_utc\n")
+                for (t in motion) w.write(iso(t) + "\n")
             }
             files += f
         }

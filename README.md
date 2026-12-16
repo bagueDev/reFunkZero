@@ -42,7 +42,7 @@ Nicht wegwerfen. Weiterbauen.
 | **Mobil** | Mobilfunk-Technik, Signalstärke und Nachbarzellen (in der Web-Ansicht ohne Zell-Kennungen) |
 | **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |
 | **IR** | Infrarot-Fernbedienung senden (falls das Handy eine IR-LED hat) |
-| **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte |
+| **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte, Stimmgerät (Note und Cent), Bewegungszähler (zählt Bewegungen im Kamerabild, speichert keine Bilder) |
 | **Gerät** | Akku mit Ladestrom in mA und Verlauf, Arbeitsspeicher, Speicher, Prozessortakt, Android- und Patchstand |
 
 Dazu: **CSV- und KML-Export**, helles und **dunkles Design**, Querformat-Layout und eine **Web-Ansicht**

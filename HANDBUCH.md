@@ -121,7 +121,7 @@ Note 4 ja). Gedacht für eigene Geräte, z. B. den eigenen Fernseher.
 
 <p align="center"><img src="docs/screenshots/sensor_schall.png" alt="Schall" width="260"></p>
 
-Vier Unterreiter:
+Sechs Unterreiter:
 - **Magnetfeld** – Feldstärke in µT. Erdfeld normal ist 25–65 µT; Metall, Magnete
   und Strom verändern den Wert. „Nullen“ setzt den Bezugspunkt, optional mit Ton.
 - **Höhe** – Luftdruck und Höhe relativ zum Start (Barometer, falls vorhanden).
@@ -133,6 +133,23 @@ Vier Unterreiter:
   (0–22 kHz) mit Ultraschall-Marke ab 17 kHz. **Eichen** gleicht den Pegel an ein
   Referenzgerät an (Handy-Mikrofone sind nur Schätzer, nicht für amtliche
   Messungen). **Karte** zeichnet eine Lärmkarte mit GPS-Position.
+- **Stimme** (Stimmgerät) – erkennt den Grundton aus dem Mikrofon (ca. 50–1200 Hz), zeigt Note,
+  Frequenz und die Abweichung in **Cent** auf einer Skala (grün = gestimmt, ±5 Cent). Der Kammerton
+  (A4) ist wählbar (432–444 Hz). Einen einzelnen Ton spielen, nah ans Mikrofon, Umgebung ruhig.
+  Das Mikrofon wird nur ausgewertet, nichts aufgenommen. Hinweis: Die Erkennung ist mit
+  Testtönen geprüft; Praxistests mit Instrumenten stehen noch aus.
+- **Bewegung** (Bewegungszähler) – zählt, wie oft sich im Kamerabild etwas bewegt (z. B. am
+  Futterplatz oder an einer Tür), mit Zeitpunkten und einem Verlauf je Stunde der letzten 24 h.
+  **Empfindlichkeit** (hoch/mittel/niedrig) bestimmt die Mindestgröße der Bewegung; nach einem
+  Ereignis wird 3 Sekunden pausiert, damit ein Vorgang nur einmal zählt. Licht an/aus und
+  langsame Helligkeitsänderungen zählen nicht. Es werden **nur Zahlen und Zeiten** gehalten, keine
+  Bilder; die Zeiten erscheinen im Export (`bewegung_….csv`). Gezählt wird nur, solange dieser
+  Reiter offen und der Bildschirm an ist. Gedacht für Tiere und Dinge, nicht zum Überwachen von
+  Personen.
+
+**Station-Modus** (Menü ⋮): dimmt den Bildschirm stark, damit das Handy zum Messen hingelegt werden
+kann (am Strom lassen). Die Systemhelligkeit bleibt unverändert; die App hält den Bildschirm ohnehin an.
+Ein Dauerbetrieb über viele Stunden ist noch nicht getestet.
 
 ### Gerät
 
@@ -164,7 +181,7 @@ und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
 2. Im Dialog stehen Adresse mit Zugangscode und ein QR-Code. Im Browser eines
    Rechners im **selben WLAN** öffnen (oder QR-Code abfotografieren).
 3. Die Seite zeigt live: WLAN (mit Kanal/MHz), GPS-Himmel, Magnetfeld, Höhe,
-   Schall mit Frequenzbild, BLE-Radar, Mobilfunk, NFC (gelesene Tags der Sitzung mit
+   Schall mit Frequenzbild, Stimmgerät, Bewegungszähler (nur Zahlen und Zeiten), Gerät (Akku, Speicher, Takt), BLE-Radar, Mobilfunk, NFC (gelesene Tags der Sitzung mit
    gekürzter UID, ohne NDEF-Inhalt); jede Karte hat „CSV speichern“,
    oben „Alles als JSON speichern“.
 4. Zwei Freigaben, standardmäßig **gesperrt**: **Netz** (Verbindungen und DNS-Log)

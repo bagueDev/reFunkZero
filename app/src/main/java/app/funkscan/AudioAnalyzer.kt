@@ -7,7 +7,9 @@ import android.media.MediaRecorder
 /** Liest das Mikrofon und liefert Analyseframes. Es wird nichts gespeichert oder weitergegeben. */
 class AudioAnalyzer(
     private val onFrame: (AudioMath.Frame) -> Unit,
-    private val onError: (String) -> Unit
+    private val onError: (String) -> Unit,
+    /** Optional: Rohblock für das Stimmgerät (wird nur ausgewertet, nie gespeichert). */
+    private val onSamples: ((ShortArray, Int, Int) -> Unit)? = null
 ) {
     @Volatile private var running = false
     val sampleRate = 44100
@@ -43,7 +45,10 @@ class AudioAnalyzer(
                     if (r <= 0) { running = false; break }
                     read += r
                 }
-                if (read == block) onFrame(AudioMath.analyze(buf, block, sampleRate))
+                if (read == block) {
+                    onSamples?.invoke(buf, block, sampleRate)
+                    onFrame(AudioMath.analyze(buf, block, sampleRate))
+                }
             }
         } catch (e: Exception) {
             onError("Mikrofon-Fehler: ${e.message}")

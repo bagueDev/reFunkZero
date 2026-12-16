@@ -151,6 +151,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 6px;bord
 <section class="card" id="cb"><h2>Bluetooth (BLE)<button class="dl" onclick="csv('ble')">CSV speichern</button></h2><div class="sub" id="bt"></div><canvas id="radar" width="560" height="560" style="max-width:560px;margin:8px auto"></canvas><div class="hint" id="rh"></div><table id="bl"></table><div class="hint">Nur Name, Signalstärke und Tracker-Treffer, keine Geräteadressen</div></section>
 <section class="card" id="cc"><h2>Mobilfunk<button class="dl" onclick="csv('cell')">CSV speichern</button></h2><div class="big" id="cv">–</div><div class="sub" id="cl"></div><canvas id="cellc" width="800" height="300"></canvas><table id="ct"></table><div class="hint">Keine Zell-Kennungen, nur Technik und Signal</div></section>
 <section class="card" id="cf"><h2>NFC<button class="dl" onclick="csv('nfc')">CSV speichern</button></h2><div class="sub" id="fl"></div><div class="scr"><table id="ft"></table></div><div class="hint">Nur Tags, die auf dem Handy im NFC-Tab gelesen wurden, solange die Web-Ansicht an ist. UID gekürzt, kein NDEF-Inhalt.</div></section>
+<section class="card" id="cdv"><h2>Gerät (Akku, Speicher, Takt)<button class="dl" onclick="csv('device')">CSV speichern</button></h2><div class="big" id="dv">–</div><div class="sub" id="dl3"></div><canvas id="devc" width="800" height="240"></canvas><div class="hint">Verlauf des Ladestroms bzw. Stromflusses in mA (letzte 3 Minuten)</div><table id="dt2"></table><div class="hint">Auf dem Handy den Tab Gerät öffnen. Keine Seriennummern oder Kennungen.</div></section>
+<section class="card" id="ctu"><h2>Stimmgerät<button class="dl" onclick="csv('tuner')">CSV speichern</button></h2><div class="big" id="tv">–</div><div class="sub" id="tl"></div><canvas id="tunc" width="800" height="240"></canvas><div class="hint">Abweichung in Cent (0 = gestimmt, Minus = zu tief). Auf dem Handy Sensor &gt; Stimme öffnen. Das Mikrofon wird nur ausgewertet, nichts aufgenommen.</div></section>
+<section class="card" id="cmo"><h2>Bewegungszähler<button class="dl" onclick="csv('motion')">CSV speichern</button></h2><div class="big" id="mo">–</div><div class="sub" id="mol"></div><canvas id="moc" width="800" height="240"></canvas><div class="hint">Bewegungen je Stunde (links 24 h her, rechts jetzt)</div><div class="scr"><table id="mot"></table></div><div class="hint">Auf dem Handy Sensor &gt; Bewegung öffnen und das Handy auf die Stelle richten (z. B. Futterplatz). Es werden nur Zahlen und Zeiten übertragen, nie Bilder.</div></section>
 <section class="card" id="ck"><h2>Kamera (Live-Bild)</h2><canvas id="camc" width="640" height="480" style="display:none"></canvas><div class="sub" id="kl"></div><div class="hint">Bild des Handys aus der IR-Kamera-Ansicht (Sensor &gt; IR), unverschlüsselt im WLAN. Es wird nichts gespeichert. Helle Punkte (IR-LEDs) erscheinen hier weiß.</div></section>
 <section class="card" id="cn"><h2>Netz-Verbindungen<button class="dl" onclick="csv('net')">CSV speichern</button></h2><div class="sub" id="nl"></div><div class="scr"><table id="nt"></table></div></section>
 <section class="card" id="cd"><h2>DNS-Log (Namensanfragen)<button class="dl" onclick="csv('dns')">CSV speichern</button></h2><div class="sub" id="dl2"></div><div class="scr"><table id="dt"></table></div></section>
@@ -198,6 +201,22 @@ function fq(d){var c=document.getElementById('fq'),g=c.getContext('2d'),w=c.widt
  g.textAlign='left';[-100,-70,-40].forEach(function(v){var y=10+ph*(1-(v+110)/80);g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke();g.fillText(v,2,y+6)});
  g.strokeStyle='#ffb74d';g.lineWidth=2.5;g.beginPath();s.forEach(function(v,i){var x=L+pw*(i+0.5)/n,y=10+ph*(1-Math.max(0,Math.min(1,(v+110)/80)));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1;
  if(d.peak>40){var px=L+pw*Math.min(1,d.peak/22050);g.strokeStyle='#e53935';g.beginPath();g.moveTo(px,10);g.lineTo(px,10+ph);g.stroke();g.fillStyle='#ff8a80';g.textAlign=px>w-140?'right':'left';g.fillText(Math.round(d.peak)+' Hz',px+(px>w-140?-6:6),30)}}
+function dev(d,now){document.getElementById('cdv').className='card'+(fresh(d,now)?'':' old');if(!d){document.getElementById('dl3').textContent='Keine Daten: auf dem Handy den Tab Gerät öffnen';return}
+ var c=function(x){return String(x).replace('.',',')};
+ document.getElementById('dv').textContent=d.pct+' %  '+d.st;
+ document.getElementById('dl3').textContent='Quelle: '+d.plug+(d.ma!=null?', '+d.ma+' mA':'')+(d.w!=null?' ('+c(d.w.toFixed(1))+' W)':'')+(d.t!=null?', '+c(d.t.toFixed(1))+' °C':'');
+ var h=d.hist,lo=Math.min.apply(null,h),hi=Math.max.apply(null,h);if(!isFinite(lo)){lo=0;hi=10}if(hi-lo<50){hi=lo+50}line('devc',h,lo,hi,'#64b5f6');
+ var g=function(m){return m>=1024?c((m/1024).toFixed(1))+' GB':m+' MB'};
+ document.getElementById('dt2').innerHTML='<tr><td>Arbeitsspeicher</td><td>'+g(d.ramFree)+' frei von '+g(d.ramTotal)+'</td></tr><tr><td>Speicher intern</td><td>'+g(d.intFree)+' frei von '+g(d.intTotal)+'</td></tr><tr><td>Prozessor</td><td>'+(d.cpu.length?d.cpu.map(function(x){return x+' MHz'}).join(', '):'Takt nicht freigegeben')+'</td></tr>'}
+function tun(d,now){document.getElementById('ctu').className='card'+(fresh(d,now)?'':' old');if(!d){document.getElementById('tl').textContent='Keine Daten: auf dem Handy Sensor > Stimme öffnen';return}
+ if(!d.note){document.getElementById('tv').textContent='–';document.getElementById('tl').textContent='Kein klarer Ton'}
+ else{document.getElementById('tv').textContent=d.note+'  ('+(d.cents>0?'+':'')+d.cents+' Cent)';document.getElementById('tl').textContent=d.hz.toFixed(1).replace('.',',')+' Hz, Soll '+d.target.toFixed(1).replace('.',',')+' Hz, Kammerton A4 = '+d.a4+' Hz, '+(Math.abs(d.cents)<=5?'gestimmt':d.cents<0?'zu tief':'zu hoch')}
+ line('tunc',d.hist,-50,50,'#ffb74d')}
+function mot(d,now){document.getElementById('cmo').className='card'+(fresh(d,now)?'':' old');if(!d){document.getElementById('mol').textContent='Keine Daten: auf dem Handy Sensor > Bewegung öffnen';return}
+ document.getElementById('mo').textContent=d.n+' Bewegungen';
+ document.getElementById('mol').textContent=(d.mv?'JETZT Bewegung im Bild, ':'Bild ruhig, ')+'verändert '+d.chg.toFixed(1).replace('.',',')+' %, Empfindlichkeit '+d.sens+', seit '+new Date(d.since).toLocaleTimeString('de-DE');
+ line('moc',d.hours,0,Math.max(3,Math.max.apply(null,d.hours)),'#81c784');
+ document.getElementById('mot').innerHTML=d.recent.length?'<tr><td><b>Zeit</b></td></tr>'+d.recent.slice().reverse().map(function(t){return '<tr><td>'+new Date(t).toLocaleTimeString('de-DE')+'</td></tr>'}).join(''):''}
 var CAMAT=0,CAMIMG=new Image();
 CAMIMG.onload=function(){var c=document.getElementById('camc'),g=c.getContext('2d'),r=CAMIMG.CR||0,sw=r%180==90,w=sw?CAMIMG.naturalHeight:CAMIMG.naturalWidth,h=sw?CAMIMG.naturalWidth:CAMIMG.naturalHeight;
  c.width=w;c.height=h;g.save();g.translate(w/2,h/2);if(CAMIMG.CF)g.scale(-1,1);g.rotate(r*Math.PI/180);g.drawImage(CAMIMG,-CAMIMG.naturalWidth/2,-CAMIMG.naturalHeight/2);g.restore()};
@@ -221,6 +240,9 @@ function csv(k){var d=LAST&&LAST[k];if(!d){alert('Noch keine Daten für diese Ka
  if(k=='nfc')t=rowsOf(['zeit','typ','uid_gekuerzt','technik','ndef'],d.tags.map(function(x){return [new Date(x.t).toLocaleString('de-DE'),x.ty,x.u,x.te,x.nd]}));
  if(k=='cell')t=rowsOf(['technik','verbunden','pegel_dbm','level'],d.cells.map(function(x){return [x.t,x.reg?1:0,x.dbm,x.lv]}));
  if(k=='alt')t=rowsOf(['nr','hoehe_rel_m'],d.hist.map(function(v,i){return [i,v]}));
+ if(k=='device')t=rowsOf(['nr','strom_ma'],d.hist.map(function(v,i){return [i,v]}));
+ if(k=='tuner')t=rowsOf(['nr','abweichung_cent'],d.hist.map(function(v,i){return [i,v]}));
+ if(k=='motion')t=rowsOf(['zeit','bewegung_nr'],d.recent.map(function(x,i){return [new Date(x).toLocaleString('de-DE'),d.n-d.recent.length+i+1]}));
  if(k=='dns'){d=LAST.dns;if(!d||!d.rows.length){alert('Noch keine DNS-Daten.');return}t=rowsOf(['name','anfragen','gesperrt','zuletzt_vor_s'],d.rows.map(function(x){return [x.d,x.c,x.b,x.age]}))}
  if(k=='net')t=rowsOf(['app','ziel_ip','ziel_port','protokoll','zustand'],d.rows.map(function(x){return [x.a,x.ip,x.p,x.pr,x.st]}));
  save(k,t,'text/csv','.csv')}
@@ -268,7 +290,7 @@ function net(d,now,share,dd){var s=document.getElementById('cn'),t=document.getE
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tick(){fetch('/api'+T,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
  LAST=d;document.getElementById('st').textContent='live, '+new Date().toLocaleTimeString();
- wifi(d.wifi,d.now);sky(d.gps,d.now);mag(d.mag,d.now);alt(d.alt,d.now);snd(d.sound,d.now);fq(d.sound&&fresh(d.sound,d.now)?d.sound:null);ble(d.ble,d.now);cell(d.cell,d.now);nfc(d.nfc,d.now);camv(d.cam,d.now,d.camShare);net(d.net,d.now,d.netShare,d.dns)}).catch(function(){document.getElementById('st').textContent='keine Verbindung zum Handy'})}
+ wifi(d.wifi,d.now);sky(d.gps,d.now);mag(d.mag,d.now);alt(d.alt,d.now);snd(d.sound,d.now);fq(d.sound&&fresh(d.sound,d.now)?d.sound:null);ble(d.ble,d.now);cell(d.cell,d.now);nfc(d.nfc,d.now);dev(d.device,d.now);tun(d.tuner,d.now);mot(d.motion,d.now);camv(d.cam,d.now,d.camShare);net(d.net,d.now,d.netShare,d.dns)}).catch(function(){document.getElementById('st').textContent='keine Verbindung zum Handy'})}
 tick();setInterval(tick,1000);
 </script></body></html>"""
 }

@@ -41,10 +41,11 @@ class SensorTab(private val act: Activity) : Tab {
     private val modeButtons = ArrayList<TextView>()
     private val modeBar = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
-        listOf("Magnetfeld", "Höhe", "IR-Kamera", "Schall").forEachIndexed { i, t ->
+        listOf("Magnetfeld", "Höhe", "IR-Kamera", "Schall", "Stimme", "Bewegung").forEachIndexed { i, t ->
             val b = TextView(act).apply {
                 text = t
-                textSize = 13f
+                textSize = 11f
+                maxLines = 1
                 gravity = Gravity.CENTER
                 setPadding(0, act.dp(8), 0, act.dp(8))
                 setOnClickListener { setMode(i) }
@@ -109,6 +110,30 @@ class SensorTab(private val act: Activity) : Tab {
         orientation = LinearLayout.HORIZONTAL
         for (b in listOf(soundResetBtn, calBtn, mapBtn)) addView(b, LinearLayout.LayoutParams(0, -2, 1f))
     }
+    // ---- Stimmgerät ----
+    private val tunerView = TunerView(act)
+    private val a4Btn = Button(act).apply { setOnClickListener { cycleA4() } }
+    private val tunerHist = ArrayList<Float?>()
+    private val tunerSmooth = TunerMath.Smoother(5)
+    private var a4 = act.getSharedPreferences("sound", Context.MODE_PRIVATE).getInt("a4", 440)
+    private var lastPitchAt = 0L
+    private var lastTunerSample = 0L
+
+    // ---- Bewegungszähler ----
+    private val motion = MotionCounter()
+    private val sensNames = listOf("hoch", "mittel", "niedrig")
+    private val sensArea = floatArrayOf(0.008f, 0.02f, 0.06f)
+    private var sens = act.getSharedPreferences("sound", Context.MODE_PRIVATE).getInt("motionSens", 1).coerceIn(0, 2)
+    private var motionStart = System.currentTimeMillis()
+    private var lastMotionUi = 0L
+    private val motionGraph = SeriesGraphView(act).apply { autoRange = true; emptyText = "Noch keine Bewegung gezählt" }
+    private val motionResetBtn = Button(act).apply { text = "Zähler 0"; setOnClickListener { resetMotion() } }
+    private val sensBtn = Button(act).apply { setOnClickListener { sens = (sens + 1) % 3; applySens(); act.getSharedPreferences("sound", Context.MODE_PRIVATE).edit().putInt("motionSens", sens).apply() } }
+    private val motionButtons = LinearLayout(act).apply {
+        orientation = LinearLayout.HORIZONTAL
+        addView(motionResetBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(sensBtn, LinearLayout.LayoutParams(0, -2, 1f))
+    }
     private val tex = TextureView(act)
     private val camBox = FrameLayout(act).apply { addView(tex, FrameLayout.LayoutParams(-1, -1)) }
 
@@ -120,12 +145,15 @@ class SensorTab(private val act: Activity) : Tab {
         addView(status)
         addView(buttons)
         addView(soundButtons)
+        addView(motionButtons)
+        addView(motionGraph, LinearLayout.LayoutParams(-1, act.dp(110)))
     }
     private val controlsScroll = ScrollView(act).apply { addView(controls); isFillViewport = false }
     private val content = FrameLayout(act).apply {
         addView(graph, FrameLayout.LayoutParams(-1, -1))
         addView(camBox, FrameLayout.LayoutParams(-1, -1))
         addView(soundBox, FrameLayout.LayoutParams(-1, -1))
+        addView(tunerView, FrameLayout.LayoutParams(-1, -1))
     }
 
     /** Wechselt beim Drehen zwischen Hoch- (untereinander) und Querformat (nebeneinander). */
@@ -172,15 +200,26 @@ class SensorTab(private val act: Activity) : Tab {
             b.setBackgroundColor(if (i == m) Color.rgb(0x00, 0x69, 0x5C) else Pal.btnOff)
             b.setTextColor(if (i == m) Color.WHITE else Pal.sub)
         }
-        graph.visibility = if (m == 0 || m == 1) View.VISIBLE else View.GONE
-        levelView.visibility = if (m == 0 || m == 3) View.VISIBLE else View.GONE
-        camBox.visibility = if (m == 2) View.VISIBLE else View.GONE
-        soundBox.visibility = if (m == 3) View.VISIBLE else View.GONE
-        soundButtons.visibility = if (m == 3) View.VISIBLE else View.GONE
-        buttons.visibility = if (m == 3) View.GONE else View.VISIBLE
-        zeroBtn.visibility = if (m == 2) View.GONE else View.VISIBLE
-        soundBtn.visibility = if (m == 0) View.VISIBLE else View.GONE
-        camBtn.visibility = if (m == 2) View.VISIBLE else View.GONE
+        fun vis(v: View, on: Boolean) { v.visibility = if (on) View.VISIBLE else View.GONE }
+        vis(graph, m == 0 || m == 1)
+        vis(levelView, m == 0 || m == 3)
+        vis(camBox, m == 2 || m == 5)
+        vis(soundBox, m == 3)
+        vis(tunerView, m == 4)
+        vis(motionGraph, m == 5)
+        vis(motionButtons, m == 5)
+        // Tastenreihe oben: Nullen/Ton (Magnetfeld, Höhe), Kamera (IR, Bewegung)
+        vis(buttons, m == 0 || m == 1 || m == 2 || m == 5)
+        vis(zeroBtn, m == 0 || m == 1)
+        vis(soundBtn, m == 0)
+        vis(camBtn, m == 2 || m == 5)
+        // Schall-Tasten; beim Stimmgerät statt dessen der Kammerton
+        if (a4Btn.parent == null) soundButtons.addView(a4Btn, LinearLayout.LayoutParams(0, -2, 1f))
+        vis(soundButtons, m == 3 || m == 4)
+        vis(soundResetBtn, m == 3); vis(calBtn, m == 3); vis(mapBtn, m == 3)
+        vis(a4Btn, m == 4)
+        a4Btn.text = "Kammerton $a4 Hz"
+        if (m == 5) applySens()
         status.text = ""
         update()
     }
@@ -197,7 +236,7 @@ class SensorTab(private val act: Activity) : Tab {
             stopCamera(); stopGeiger(); stopAudio()
             return
         }
-        if (mode != 3) stopAudio()
+        if (mode != 3 && mode != 4) stopAudio()
         when (mode) {
             0 -> {
                 stopCamera()
@@ -212,11 +251,11 @@ class SensorTab(private val act: Activity) : Tab {
                 if (s == null) status.text = "Kein Drucksensor (Barometer) vorhanden."
                 else sm.registerListener(sensorListener, s, SensorManager.SENSOR_DELAY_UI)
             }
-            2 -> {
+            2, 5 -> {
                 stopGeiger()
                 startCamera()
             }
-            else -> {
+            else -> { // 3 Schall, 4 Stimmgerät: gleiches Mikrofon
                 stopCamera(); stopGeiger()
                 startAudio()
             }
@@ -354,6 +393,12 @@ class SensorTab(private val act: Activity) : Tab {
         }
         val a = AudioAnalyzer(
             onFrame = { f -> handler.post { if (active && mode == 3) onSound(f) } },
+            onSamples = { buf, n, sr ->
+                if (mode == 4) {
+                    val hz = TunerMath.detectPitch(buf, n, sr)
+                    handler.post { if (active && mode == 4) onPitch(hz) }
+                }
+            },
             onError = { m -> handler.post { status.text = m; audio = null } }
         )
         audio = a
@@ -418,6 +463,72 @@ class SensorTab(private val act: Activity) : Tab {
         mapOn = !mapOn
         mapBtn.text = if (mapOn) "Karte: an" else "Karte: aus"
         if (mapOn) Toast.makeText(act, "Pegel werden mit GPS-Position im Export gespeichert (keine Tonaufnahme)", Toast.LENGTH_LONG).show()
+    }
+
+    private fun cycleA4() {
+        val opts = listOf(432, 435, 438, 440, 442, 444)
+        a4 = opts[(opts.indexOf(a4) + 1) % opts.size]
+        act.getSharedPreferences("sound", Context.MODE_PRIVATE).edit().putInt("a4", a4).apply()
+        a4Btn.text = "Kammerton $a4 Hz"
+    }
+
+    /** Stimmgerät: Ergebnis der Tonhöhenerkennung (null = kein klarer Ton). Nur Zahlen, keine Aufnahme. */
+    private fun onPitch(hz: Double?) {
+        val now = System.currentTimeMillis()
+        if (now - audioStart < 800) return
+        if (hz == null) {
+            if (now - lastPitchAt > 600) { // kurz halten, dann leeren
+                tunerView.set(null, 0f, 0, 0f)
+                tunerSmooth.clear()
+                status.text = "Kein klarer Ton. Einzelnen Ton spielen oder pfeifen, Mikrofon nah dran."
+                Live.setTuner(0f, "", 0, 0f, a4, tunerHist)
+            }
+            return
+        }
+        lastPitchAt = now
+        val s = tunerSmooth.add(hz)
+        val n = TunerMath.note(s, a4.toDouble())
+        tunerView.set(n.name, s.toFloat(), n.cents, n.targetHz.toFloat())
+        status.text = "Mikrofon wird nur ausgewertet, nichts aufgenommen. Bereich ca. 50 bis 1200 Hz."
+        if (now - lastTunerSample >= 250) {
+            lastTunerSample = now
+            tunerHist.add(n.cents.toFloat())
+            if (tunerHist.size > 120) tunerHist.removeAt(0)
+        }
+        Live.setTuner(s.toFloat(), n.name, n.cents, n.targetHz.toFloat(), a4, tunerHist)
+    }
+
+    private fun applySens() {
+        motion.minArea = sensArea[sens]
+        sensBtn.text = "Empfindlichkeit: ${sensNames[sens]}"
+    }
+
+    private fun resetMotion() {
+        motion.reset()
+        motionStart = System.currentTimeMillis()
+        LogStore.motion.clear()
+        motionGraph.series = emptyList()
+        status.text = "Zähler zurückgesetzt."
+    }
+
+    private fun onMotionFrame(data: ByteArray, w: Int, h: Int) {
+        val now = System.currentTimeMillis()
+        val fired = motion.onFrame(MotionCounter.grid(data, w, h, 8), now)
+        if (fired) {
+            LogStore.addMotion(now)
+        }
+        if (fired || now - lastMotionUi >= 500) {
+            lastMotionUi = now
+            val ph = MotionCounter.perHour(motion.events, now, 24)
+            val last = motion.events.lastOrNull()
+            status.text = "Bewegungen gezählt: ${motion.count}   (seit ${fmtTime(motionStart)})\n" +
+                (if (last != null) "Zuletzt: ${fmtTime(last)} (vor ${(now - last) / 1000} s)" else "Noch keine Bewegung") + "\n" +
+                (if (motion.moving) "JETZT: Bewegung im Bild" else "Bild ruhig") +
+                String.format(java.util.Locale.GERMANY, "   (verändert: %.1f %%)", motion.lastFraction * 100) + "\n" +
+                "Es werden nur Zahlen und Zeiten gehalten, keine Bilder."
+            motionGraph.series = listOf(SeriesGraphView.Series("Bewegungen je Stunde (letzte 24 h)", Color.rgb(0x00, 0x69, 0x5C), ph.map { it.toFloat() as Float? }.let { ArrayList(it) }))
+            Live.setMotion(motion.count, motion.moving, motion.lastFraction * 100, sensNames[sens], motionStart, motion.events, ph)
+        }
     }
 
     private fun onSound(f: AudioMath.Frame) {
@@ -500,6 +611,7 @@ class SensorTab(private val act: Activity) : Tab {
             cam.setPreviewCallback { data, _ -> analyze(data, size.width, size.height) }
             cam.startPreview()
             camera = cam
+            motion.rebase()
             layoutTexture(if (rot % 180 == 90) size.height else size.width, if (rot % 180 == 90) size.width else size.height)
             status.text = "Kamera ${if (useFront) "vorn" else "hinten"}, ${size.width}x${size.height}"
         } catch (e: Exception) {
@@ -533,6 +645,7 @@ class SensorTab(private val act: Activity) : Tab {
     }
 
     private fun analyze(data: ByteArray, w: Int, h: Int) {
+        if (mode == 5) { onMotionFrame(data, w, h); return }
         var max = 0
         var sum = 0L
         var n = 0
