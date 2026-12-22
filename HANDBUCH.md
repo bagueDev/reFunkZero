@@ -80,8 +80,15 @@ Wichtig: Jeder mit einem NFC-Handy kann den Text lesen, schreibe nichts Geheimes
 Webseite und Firma; nur der Name ist Pflicht. **Auf Tag** schreibt den Kontakt (vCard) auf
 einen NFC-Tag, **QR-Code** zeigt ihn auf dem Display. Unter den Feldern steht, auf welche
 Tags die Karte passt und ob sie für den QR-Code kurz genug ist (bis 180 Byte).
-Android bietet beim Lesen in der Regel an, den Kontakt zu speichern. iPhones öffnen Kontakte
-von NFC-Tags normalerweise nicht von selbst, dort hilft der QR-Code. Die Angaben bleiben auf
+Für den Tag gibt es zwei Arten:
+- **Für alle Handys (Link):** öffnet eine kleine Kontaktseite mit „Kontakt speichern“, auch auf
+  iPhones, die Links von Tags ohne Zusatz-App lesen. Braucht Internet. Die Angaben stehen im
+  Link hinter dem `#`; diesen Teil schickt der Browser nicht an den Server.
+- **Nur für Android (ohne Internet):** schreibt den Kontakt direkt auf den Tag. iPhones
+  reagieren darauf nicht von selbst.
+
+Der QR-Code enthält immer den Kontakt selbst und wurde mit einem iPhone geprüft.
+Die Angaben bleiben auf
 dem Handy gespeichert; zum Löschen alle Felder leeren und den Dialog schließen. Wer den Tag oder Code liest, sieht alles, was darauf steht.
 
 **Warum nicht auf Bankkarten?** Eine Bank- oder Kreditkarte enthält einen geschützten

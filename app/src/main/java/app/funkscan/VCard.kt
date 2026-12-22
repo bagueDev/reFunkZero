@@ -20,6 +20,28 @@ object VCard {
         return sb.append("END:VCARD\r\n").toString()
     }
 
+    /** Kontaktseite (docs/k im Repo). Alles hinter dem # bleibt im Browser und geht nicht an den Server. */
+    const val PAGE = "https://baguedev.github.io/reFunkZero/k/"
+
+    /** Link für iPhone und Android: die Seite zeigt den Kontakt und bietet das Speichern an. */
+    fun link(name: String, phone: String, email: String, web: String, org: String): String {
+        val w = if (web.isBlank()) "" else WriteUtil.normalizeUrl(web).removePrefix("https://")
+        return PAGE + "#" + listOf("n" to name, "t" to phone, "e" to email, "w" to w, "o" to org)
+            .filter { it.second.isNotBlank() }
+            .joinToString("&") { (k, v) -> k + "=" + percent(v.trim()) }
+    }
+
+    private fun percent(s: String): String {
+        val sb = StringBuilder()
+        for (b in s.toByteArray(Charsets.UTF_8)) {
+            val i = b.toInt() and 0xFF
+            val c = i.toChar()
+            if (c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-._~@+:/") sb.append(c)
+            else sb.append('%').append("0123456789ABCDEF"[i shr 4]).append("0123456789ABCDEF"[i and 15])
+        }
+        return sb.toString()
+    }
+
     /** Sonderzeichen nach RFC 2426 maskieren, damit eine Eingabe keine eigenen Zeilen einschleusen kann. */
     private fun esc(s: String) = s.replace("\\", "\\\\").replace("\r", "").replace("\n", "\\n")
         .replace(";", "\\;").replace(",", "\\,")

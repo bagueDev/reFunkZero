@@ -104,7 +104,15 @@ class NfcTab(private val act: Activity) : Tab {
         val info = TextView(act).apply { textSize = 12f; setTextColor(Pal.hint) }
         val over = CheckBox(act).apply { text = "Vorhandene Daten auf dem Tag überschreiben" }
         fun card() = VCard.build(name.text.toString(), phone.text.toString(), email.text.toString(), web.text.toString(), org.text.toString())
-        fun message() = NdefMessage(NdefRecord.createMime(VCard.MIME, card().toByteArray(Charsets.UTF_8)))
+        val kind = RadioGroup(act).apply {
+            addView(RadioButton(act).apply { id = 1; text = "Tag für alle Handys (Link, braucht Internet)" })
+            addView(RadioButton(act).apply { id = 2; text = "Tag nur für Android (ohne Internet)" })
+            check(1)
+        }
+        fun message() = NdefMessage(
+            if (kind.checkedRadioButtonId == 2) NdefRecord.createMime(VCard.MIME, card().toByteArray(Charsets.UTF_8))
+            else NdefRecord.createUri(VCard.link(name.text.toString(), phone.text.toString(), email.text.toString(), web.text.toString(), org.text.toString()))
+        )
         fun update() {
             val n = message().byteArrayLength
             val tag = when {
@@ -125,9 +133,11 @@ class NfcTab(private val act: Activity) : Tab {
             orientation = LinearLayout.VERTICAL
             setPadding(act.dp(20), act.dp(8), act.dp(20), 0)
             fields.forEach { (_, f) -> f.addTextChangedListener(watcher); addView(f) }
+            addView(kind)
             addView(info)
             addView(over)
         }
+        kind.setOnCheckedChangeListener { _, _ -> update() }
         update()
         val dlg = AlertDialog.Builder(act)
             .setTitle("Visitenkarte")

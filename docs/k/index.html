@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Visitenkarte</title>
+<style>
+:root{--bg:#eef3f2;--card:#fff;--tx:#17211f;--mut:#586865;--ac:#00695c;--on:#fff;--ln:#dbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#101615;--card:#1a2322;--tx:#e9f0ee;--mut:#9db0ac;--ac:#4db6a5;--on:#06211d;--ln:#2c3937}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,-apple-system,sans-serif}
+main{width:100%;max-width:420px;background:var(--card);border-radius:16px;padding:28px 24px}
+h1{margin:0;font-size:28px;line-height:1.2;overflow-wrap:anywhere}
+#org{margin:4px 0 0;color:var(--mut)}
+#rows{margin:20px 0}
+#rows a{display:block;padding:12px 0;border-top:1px solid var(--ln);color:var(--ac);text-decoration:none;overflow-wrap:anywhere}
+#rows span{display:block;font-size:13px;color:var(--mut)}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:var(--ac);color:var(--on);font:600 17px system-ui,-apple-system,sans-serif;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+small{display:block;margin-top:18px;color:var(--mut);font-size:13px}
+small a{color:inherit}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="name">Keine Visitenkarte</h1>
+<p id="org">In diesem Link stehen keine Kontaktdaten.</p>
+<div id="rows"></div>
+<button id="save" hidden>Kontakt speichern</button>
+<small>Die Angaben stehen nur im Link selbst und werden nicht an einen Server geschickt. Erstellt mit <a href="https://github.com/bagueDev/reFunkZero">reFunkZero</a>.</small>
+</main>
+<script>
+//<core>
+function parse(hash){var o={};hash.replace(/^#/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i<1)return;
+ try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)).replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,300)}catch(e){}});
+ var w=o.w||'';if(w&&!/^[a-z][a-z0-9+.-]*:/i.test(w))w='https://'+w;if(!/^https?:\/\//i.test(w))w='';
+ return{n:o.n||'',t:o.t||'',e:o.e||'',w:w,o:o.o||''}}
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,')}
+function vcard(c){var i=c.n.lastIndexOf(' '),f=i<0?'':c.n.slice(i+1),g=i<0?c.n:c.n.slice(0,i).trim(),l=['BEGIN:VCARD','VERSION:3.0','N:'+esc(f)+';'+esc(g),'FN:'+esc(c.n)];
+ if(c.o)l.push('ORG:'+esc(c.o));if(c.t)l.push('TEL:'+esc(c.t));if(c.e)l.push('EMAIL:'+esc(c.e));if(c.w)l.push('URL:'+c.w);
+ l.push('END:VCARD','');return l.join('\r\n')}
+//</core>
+function show(){var c=parse(location.hash),r=document.getElementById('rows'),s=document.getElementById('save');r.textContent='';s.hidden=!c.n;if(!c.n)return;
+ document.title=c.n;document.getElementById('name').textContent=c.n;document.getElementById('org').textContent=c.o;
+ function row(l,t,h){if(!t)return;var a=document.createElement('a'),b=document.createElement('span');b.textContent=l;a.href=h;a.appendChild(b);a.appendChild(document.createTextNode(t));r.appendChild(a)}
+ row('Telefon',c.t,'tel:'+c.t.replace(/[^0-9+*#]/g,'').replace(/#/g,'%23'));row('E-Mail',c.e,'mailto:'+encodeURIComponent(c.e).replace(/%40/g,'@'));row('Webseite',c.w.replace(/^https?:\/\//i,''),c.w);
+ s.onclick=function(){var u=URL.createObjectURL(new Blob([vcard(c)],{type:'text/vcard;charset=utf-8'})),a=document.createElement('a');a.href=u;
+  // iPhone/iPad zeigt den Kontakt beim Öffnen direkt an, andere Systeme laden die Datei
+  if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))a.download='kontakt.vcf';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}}
+window.addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
