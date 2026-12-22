@@ -1,5 +1,6 @@
 package app.funkscan
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
@@ -131,12 +132,14 @@ class CellTab(private val act: Activity) : Tab {
         else -> Row("andere", info.isRegistered, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, -1, Int.MAX_VALUE)
     }
 
+    @SuppressLint("MissingPermission") // t.networkType ist gegen SecurityException abgesichert; READ_PHONE_STATE wird nicht angefordert
     private fun refresh() {
         val t = tm
         if (t == null) {
             status.text = "Dieses Gerät hat keinen Mobilfunk-Dienst."
             return
         }
+        val netType = try { t.networkType } catch (_: SecurityException) { TelephonyManager.NETWORK_TYPE_UNKNOWN }
         val sim = t.simState
         val sb = StringBuilder()
         sb.append("SIM: ${CellUtil.simStateName(sim)}")
@@ -146,7 +149,7 @@ class CellTab(private val act: Activity) : Tab {
         val opName = t.networkOperatorName
         val opNum = t.networkOperator
         sb.append("\nNetz: ${if (!opName.isNullOrEmpty()) opName else "-"}${if (!opNum.isNullOrEmpty()) " ($opNum)" else ""}")
-        sb.append("   Technik: ${CellUtil.networkTypeName(t.networkType)}")
+        sb.append("   Technik: ${CellUtil.networkTypeName(netType)}")
         if (t.isNetworkRoaming) sb.append("   ROAMING")
         sb.append("\nDienst: ${CellUtil.serviceStateName(serviceState)}")
 
@@ -170,7 +173,7 @@ class CellTab(private val act: Activity) : Tab {
         if (history.size > 90) history.removeAt(0)
         graph.values = ArrayList(history)
         if (Live.on) Live.setCell(
-            opName ?: "", CellUtil.networkTypeName(t.networkType), dbm, sigLevel, history,
+            opName ?: "", CellUtil.networkTypeName(netType), dbm, sigLevel, history,
             rows.map { Live.CellRow(it.tech, it.registered, if (CellUtil.validDbm(it.dbm)) it.dbm else null, it.level) }
         )
 
@@ -191,7 +194,7 @@ class CellTab(private val act: Activity) : Tab {
                 lastLogCell = cid
                 LogStore.addCell(
                     CellObs(
-                        now, reg?.tech ?: CellUtil.networkTypeName(t.networkType),
+                        now, reg?.tech ?: CellUtil.networkTypeName(netType),
                         reg?.mcc ?: -1, reg?.mnc ?: -1, reg?.area ?: -1, reg?.cellId ?: -1, reg?.pci ?: -1,
                         dbm, reg?.level ?: sigLevel, LogStore.currentPos()
                     )

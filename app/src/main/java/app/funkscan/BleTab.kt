@@ -1,5 +1,6 @@
 package app.funkscan
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
@@ -154,6 +155,7 @@ class BleTab(private val act: Activity) : Tab {
         }
     }
 
+    @SuppressLint("MissingPermission") // BLE-Berechtigungen werden vor dem Scan geprüft (startScan)
     private fun handle(r: ScanResult) {
         val now = System.currentTimeMillis()
         val addr = r.device.address ?: return
@@ -255,6 +257,7 @@ class BleTab(private val act: Activity) : Tab {
         }
     }
 
+    @SuppressLint("MissingPermission") // nur laufenden Scan beenden; in try/catch
     private fun stopScan() {
         try { scanner?.stopScan(callback) } catch (_: Exception) {}
         scanner = null

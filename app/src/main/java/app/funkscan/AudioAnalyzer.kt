@@ -1,5 +1,6 @@
 package app.funkscan
 
+import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -23,6 +24,7 @@ class AudioAnalyzer(
 
     fun stop() { running = false }
 
+    @SuppressLint("MissingPermission") // RECORD_AUDIO wird vor dem Start (SensorTab) geprüft; Konstruktor zusätzlich in try/catch
     private fun loop() {
         val minBuf = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuf <= 0) { onError("Mikrofon liefert keine Aufnahmeparameter."); running = false; return }

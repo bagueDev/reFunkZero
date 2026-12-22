@@ -18,6 +18,7 @@ import java.net.InetAddress
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
@@ -47,7 +48,7 @@ class NetTab(private val act: Activity) : Tab {
 
     private val appNames = HashMap<Int, String>()
     private val hostNames = ConcurrentHashMap<String, String>()
-    private val pending = ConcurrentHashMap.newKeySet<String>()
+    private val pending: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val resolver = Executors.newFixedThreadPool(2) { r -> Thread(r).apply { isDaemon = true } }
 
     private val seenKeys = HashSet<String>()

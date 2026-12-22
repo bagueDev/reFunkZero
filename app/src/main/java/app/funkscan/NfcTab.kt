@@ -1,5 +1,6 @@
 package app.funkscan
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -87,6 +88,7 @@ class NfcTab(private val act: Activity) : Tab {
     }
 
     /** Visitenkarte eingeben, dann auf einen Tag schreiben oder als QR-Code zeigen. Eingaben bleiben nur auf dem Handy. */
+    @SuppressLint("ResourceType") // feste RadioButton-IDs (1/2/3) mit Absicht in lokaler RadioGroup
     private fun showCardDialog() {
         val prefs = act.getSharedPreferences("vcard", android.content.Context.MODE_PRIVATE)
         val txt = android.text.InputType.TYPE_CLASS_TEXT
@@ -200,6 +202,7 @@ class NfcTab(private val act: Activity) : Tab {
         if (adapter0?.isEnabled == true) status.text = "Bereit: Tag an die Geräterückseite (Akkudeckel oben Mitte) halten."
     }
 
+    @SuppressLint("ResourceType") // feste RadioButton-IDs (1/2/3) mit Absicht in lokaler RadioGroup
     private fun showWriteDialog() {
         val group = RadioGroup(act).apply { orientation = RadioGroup.HORIZONTAL }
         val rText = RadioButton(act).apply { text = "Text"; id = 1 }
