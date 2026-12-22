@@ -131,7 +131,7 @@ Sechs Unterreiter:
   Fernbedienungen) erscheinen weiß-violett. Kamera vorn/hinten umschaltbar,
   Vorschau nur, nichts wird gespeichert.
 - **Schall** – geschätzter Pegel in dB(A), stärkster Ton mit Notenname, Frequenzbild
-  (0–22 kHz) mit Ultraschall-Marke ab 17 kHz. **Eichen** gleicht den Pegel an ein
+  (0–22 kHz) mit Ultraschall-Marke ab 17 kHz (experimentell, noch nicht mit einer echten Quelle geprüft). **Eichen** gleicht den Pegel an ein
   Referenzgerät an (Handy-Mikrofone sind nur Schätzer, nicht für amtliche
   Messungen). **Karte** zeichnet eine Lärmkarte mit GPS-Position.
 - **Stimme** (Stimmgerät) – erkennt den Grundton aus dem Mikrofon (ca. 50–1200 Hz), zeigt Note,

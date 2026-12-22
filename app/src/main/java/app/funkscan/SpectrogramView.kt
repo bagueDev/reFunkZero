@@ -70,6 +70,6 @@ class SpectrogramView(ctx: Context) : View(ctx) {
         }
         val yu = h - h * (17000f / maxHz)
         c.drawLine(left, yu, width.toFloat(), yu, mark)
-        c.drawText("Ultraschall ab 17 kHz", left + dpf(6f), yu - dpf(3f), text)
+        c.drawText("Ultraschall ab 17 kHz (experimentell)", left + dpf(6f), yu - dpf(3f), text)
     }
 }

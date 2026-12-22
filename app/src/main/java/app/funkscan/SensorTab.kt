@@ -562,7 +562,7 @@ class SensorTab(private val act: Activity) : Tab {
                 java.util.Locale.US,
                 "Min %.0f  Mittel %.0f  Max %.0f dB(A)\n%s\n%s\n%s Mikrofone dämpfen Ultraschall oft.",
                 soundMin, leq, soundMax, tone,
-                if (f.ultrasound) String.format(java.util.Locale.US, "ULTRASCHALL erkannt bei ca. %.1f kHz", f.ultraHz / 1000f) else "Kein Ultraschall (ab 17 kHz)",
+                if (f.ultrasound) String.format(java.util.Locale.US, "ULTRASCHALL erkannt bei ca. %.1f kHz (experimentell)", f.ultraHz / 1000f) else "Kein Ultraschall ab 17 kHz (experimentell)",
                 if (prefs.contains("cal2")) String.format(java.util.Locale.US, "Geeicht (Versatz %.1f dB).", cal) else "Ungeeicht (±5 bis 10 dB)."
             )
         }
