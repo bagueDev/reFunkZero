@@ -73,6 +73,7 @@ Ein Zähler zeigt die Größe in Byte. Zum Vergleich: NTAG213 fasst etwa 137 Byt
 etwa 492, NTAG216 etwa 868. Zum Lesen den Tag einfach ans Handy halten, die Postkarte
 erscheint im NFC-Tab, jedes Handy mit NFC zeigt den Text ebenfalls an. Schreiben
 funktioniert nur auf leere oder freigegebene NTAG-/Ultralight-Tags, nicht auf Bankkarten.
+Das Schreiben auf einen echten Tag ist mit dem Note 4 getestet.
 Wichtig: Jeder mit einem NFC-Handy kann den Text lesen, schreibe nichts Geheimes hinein.
 
 **Warum nicht auf Bankkarten?** Eine Bank- oder Kreditkarte enthält einen geschützten
