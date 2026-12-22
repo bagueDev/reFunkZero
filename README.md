@@ -3,7 +3,7 @@
 <h1 align="center">reFunkZero</h1>
 
 <p align="center"><b>Altes Handy, neues Leben: Funk-Werkzeug für ausgediente Smartphones.</b><br>
-von bagueDev · Version 0.0.3</p>
+von bagueDev · Version 0.0.4</p>
 
 reFunkZero macht aus einem alten Android-Handy ein Scan- und Analysewerkzeug für
 Funk und Sensoren. Gedacht als Demo: Was geht mit alter Hardware, wenn man sich
@@ -37,7 +37,7 @@ Nicht wegwerfen. Weiterbauen.
 |---|---|
 | **WLAN** | Netze mit Signalstärke, Kanal, Band; Kanalgraph; WLAN-Wächter |
 | **GPS** | Satelliten-Himmelsansicht (Skyplot), Position, Eignung für Messungen |
-| **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight), Visitenkarte als NFC-Tag oder QR-Code (ab 0.0.4) |
+| **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight), Visitenkarte als NFC-Tag oder QR-Code |
 | **BLE** | Bluetooth-LE-Radar, Tracker-Erkennung |
 | **Mobil** | Mobilfunk-Technik, Signalstärke und Nachbarzellen (in der Web-Ansicht ohne Zell-Kennungen) |
 | **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |
@@ -81,11 +81,11 @@ Gerätenamen im Bild unkenntlich gemacht):
 
 Die fertige, signierte APK gibt es unter
 **[Releases](https://github.com/bagueDev/reFunkZero/releases/latest)**:
-`reFunkZero-0.0.3.apk` (etwa 0,8 MB, Android 6.0 oder neuer).
+`reFunkZero-0.0.4.apk` (etwa 0,9 MB, Android 6.0 oder neuer).
 
 SHA-256 zum Prüfen des Downloads:
 
-    32d34e4a89e21fdb3589323b18679a5e72d3dfeb983504ab9ecb8799b2973d89  reFunkZero-0.0.3.apk
+    8d34fc3c61cc32f111da93b532dfe1eca7f4ab0ecc63cd2a23750f4b9dec5f3d  reFunkZero-0.0.4.apk
 
 Signiert mit dem Schlüssel `CN=bagueDev`, Zertifikat-SHA-256:
 
@@ -100,7 +100,7 @@ Installation:
 3. Installieren, öffnen, Berechtigungen (Standort, Kamera, Mikrofon, Speicher)
    erlauben. Mehr dazu im [Handbuch](HANDBUCH.md).
 
-Per Kabel geht es auch: `adb install -r reFunkZero-0.0.3.apk`.
+Per Kabel geht es auch: `adb install -r reFunkZero-0.0.4.apk`.
 
 Die App ist nicht im Play Store. Sie schickt keine Daten an Dritte, keine Werbung,
 kein Tracking. Netzwerkverkehr gibt es nur, wenn du ihn einschaltest: die
@@ -122,9 +122,9 @@ AGP 8.5.2, Gradle 8.7, minSdk 23, targetSdk 34. Quellcode:
 
 ## Stand
 
-Version 0.0.3 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
+Version 0.0.4 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
 Fernbedienung (IR-Codes am Fernseher), der GPS-Fix und die IR-Kamera. Auch das Stimmgerät wurde an einer Gitarre gegengeprüft, und das NFC-Schreiben
-auf einen echten Tag funktioniert. Die Visitenkarte (ab 0.0.4) ließ sich
+auf einen echten Tag funktioniert. Die Visitenkarte ließ sich
 auf einem iPhone als Kontakt speichern. Die Ultraschall-Erkennung ist
 **experimentell** und noch nicht mit einer echten Quelle geprüft.
 

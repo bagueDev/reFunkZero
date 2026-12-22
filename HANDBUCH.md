@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" alt="reFunkZero" width="96"></p>
 
-# reFunkZero – Handbuch (Version 0.0.3)
+# reFunkZero – Handbuch (Version 0.0.4)
 
 ## 1. Installation und Berechtigungen
 
@@ -76,7 +76,7 @@ funktioniert nur auf leere oder freigegebene NTAG-/Ultralight-Tags, nicht auf Ba
 Das Schreiben auf einen echten Tag ist mit dem Note 4 getestet.
 Wichtig: Jeder mit einem NFC-Handy kann den Text lesen, schreibe nichts Geheimes hinein.
 
-**Visitenkarte (ab 0.0.4):** „Visitenkarte …“ öffnet Felder für Name, Telefon, E-Mail,
+**Visitenkarte:** „Visitenkarte …“ öffnet Felder für Name, Telefon, E-Mail,
 Webseite und Firma; nur der Name ist Pflicht. **Auf Tag** schreibt den Kontakt (vCard) auf
 einen NFC-Tag, **QR-Code** zeigt ihn auf dem Display. Unter den Feldern steht, auf welche
 Tags die Karte passt und ob sie für den QR-Code kurz genug ist (bis 180 Byte).
@@ -89,6 +89,9 @@ Für den Tag gibt es zwei Arten:
 
 Der QR-Code enthält immer den Kontakt selbst. QR-Code und Kontaktseite wurden mit einem iPhone
 geprüft, der Kontakt ließ sich speichern.
+Soll ein Tag direkt zu einer Webseite, einem Kanal oder einer Telefonnummer führen, nimm
+stattdessen „Auf Tag schreiben …“ → **Link**; dann steht nur diese Adresse auf dem Tag.
+
 Die Angaben bleiben auf
 dem Handy gespeichert; zum Löschen alle Felder leeren und den Dialog schließen. Wer den Tag oder Code liest, sieht alles, was darauf steht.
 
