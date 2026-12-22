@@ -87,7 +87,8 @@ Für den Tag gibt es zwei Arten:
 - **Nur für Android (ohne Internet):** schreibt den Kontakt direkt auf den Tag. iPhones
   reagieren darauf nicht von selbst.
 
-Der QR-Code enthält immer den Kontakt selbst und wurde mit einem iPhone geprüft.
+Der QR-Code enthält immer den Kontakt selbst. QR-Code und Kontaktseite wurden mit einem iPhone
+geprüft, der Kontakt ließ sich speichern.
 Die Angaben bleiben auf
 dem Handy gespeichert; zum Löschen alle Felder leeren und den Dialog schließen. Wer den Tag oder Code liest, sieht alles, was darauf steht.
 

@@ -124,7 +124,8 @@ AGP 8.5.2, Gradle 8.7, minSdk 23, targetSdk 34. Quellcode:
 
 Version 0.0.3 ist ein Demo-Stand. Auf dem Note 4 funktionieren laut Entwickler die
 Fernbedienung (IR-Codes am Fernseher), der GPS-Fix und die IR-Kamera. Auch das Stimmgerät wurde an einer Gitarre gegengeprüft, und das NFC-Schreiben
-auf einen echten Tag funktioniert. Die Ultraschall-Erkennung ist
+auf einen echten Tag funktioniert. Die Visitenkarte (ab 0.0.4) ließ sich
+auf einem iPhone als Kontakt speichern. Die Ultraschall-Erkennung ist
 **experimentell** und noch nicht mit einer echten Quelle geprüft.
 
 Nur zum Lernen und für eigene Geräte und Netze.
