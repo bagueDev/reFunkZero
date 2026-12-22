@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" alt="reFunkZero" width="96"></p>
 
-# reFunkZero – Handbuch (Version 0.0.4)
+# reFunkZero – Handbuch (Version 0.0.5)
 
 ## 1. Installation und Berechtigungen
 
