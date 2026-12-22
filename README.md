@@ -37,7 +37,7 @@ Nicht wegwerfen. Weiterbauen.
 |---|---|
 | **WLAN** | Netze mit Signalstärke, Kanal, Band; Kanalgraph; WLAN-Wächter |
 | **GPS** | Satelliten-Himmelsansicht (Skyplot), Position, Eignung für Messungen |
-| **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight) |
+| **NFC** | Tags lesen (UID, Typ, NDEF), Verlauf, NDEF schreiben (nur NTAG/Ultralight), Visitenkarte als NFC-Tag oder QR-Code (ab 0.0.4) |
 | **BLE** | Bluetooth-LE-Radar, Tracker-Erkennung |
 | **Mobil** | Mobilfunk-Technik, Signalstärke und Nachbarzellen (in der Web-Ansicht ohne Zell-Kennungen) |
 | **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |

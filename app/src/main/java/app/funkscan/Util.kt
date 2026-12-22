@@ -174,3 +174,15 @@ class AdaptiveBody(
         onOrientation(l)
     }
 }
+
+/** QR-Matrix als Bild mit weißem Rand (4 Module), höchstens etwa maxPx breit. */
+fun qrBitmap(m: Array<BooleanArray>, maxPx: Int): android.graphics.Bitmap {
+    val q = 4
+    val n = m.size + 2 * q
+    val scale = maxOf(2, maxPx / n)
+    val w = n * scale
+    val px = IntArray(w * w) { Color.WHITE }
+    for (y in m.indices) for (x in m.indices) if (m[y][x])
+        for (dy in 0 until scale) for (dx in 0 until scale) px[((y + q) * scale + dy) * w + (x + q) * scale + dx] = Color.BLACK
+    return android.graphics.Bitmap.createBitmap(px, w, w, android.graphics.Bitmap.Config.ARGB_8888)
+}

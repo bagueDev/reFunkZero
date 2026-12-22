@@ -74,6 +74,115 @@ class NfcTab(private val act: Activity) : Tab {
         setOnClickListener { if (pendingWrite != null) cancelWrite() else showWriteDialog() }
     }
 
+    private val cardBtn = Button(act).apply {
+        text = "Visitenkarte …"
+        setOnClickListener { showCardDialog() }
+    }
+
+    private fun startWrite(msg: NdefMessage, overwrite: Boolean) {
+        overwriteAllowed = overwrite
+        pendingWrite = msg
+        writeBtn.text = "Schreibmodus abbrechen"
+        status.text = "SCHREIBMODUS (${msg.byteArrayLength} Byte): Tag jetzt auflegen."
+    }
+
+    /** Visitenkarte eingeben, dann auf einen Tag schreiben oder als QR-Code zeigen. Eingaben bleiben nur auf dem Handy. */
+    private fun showCardDialog() {
+        val prefs = act.getSharedPreferences("vcard", android.content.Context.MODE_PRIVATE)
+        val txt = android.text.InputType.TYPE_CLASS_TEXT
+        fun field(key: String, label: String, type: Int) = EditText(act).apply {
+            hint = label
+            inputType = type
+            setText(prefs.getString(key, ""))
+        }
+        val name = field("name", "Name", txt or android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
+        val phone = field("phone", "Telefon (optional)", android.text.InputType.TYPE_CLASS_PHONE)
+        val email = field("email", "E-Mail (optional)", txt or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val web = field("web", "Webseite (optional)", txt or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val org = field("org", "Firma (optional)", txt or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+        val fields = listOf("name" to name, "phone" to phone, "email" to email, "web" to web, "org" to org)
+        val info = TextView(act).apply { textSize = 12f; setTextColor(Pal.hint) }
+        val over = CheckBox(act).apply { text = "Vorhandene Daten auf dem Tag überschreiben" }
+        fun card() = VCard.build(name.text.toString(), phone.text.toString(), email.text.toString(), web.text.toString(), org.text.toString())
+        fun message() = NdefMessage(NdefRecord.createMime(VCard.MIME, card().toByteArray(Charsets.UTF_8)))
+        fun update() {
+            val n = message().byteArrayLength
+            val tag = when {
+                n <= 137 -> "passt auf NTAG213, NTAG215 und NTAG216"
+                n <= 492 -> "zu groß für NTAG213, passt auf NTAG215 und NTAG216"
+                n <= 868 -> "passt nur auf NTAG216"
+                else -> "zu groß für NTAG-Tags"
+            }
+            val qr = if (QrCode.encode(card()) != null) "QR-Code: passt" else "QR-Code: zu lang, bitte kürzen"
+            info.text = "NFC-Tag: $n Byte, $tag\n$qr\nWer den Tag oder QR-Code liest, sieht alle Angaben."
+        }
+        val watcher = object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) = update()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        }
+        val box = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(act.dp(20), act.dp(8), act.dp(20), 0)
+            fields.forEach { (_, f) -> f.addTextChangedListener(watcher); addView(f) }
+            addView(info)
+            addView(over)
+        }
+        update()
+        val dlg = AlertDialog.Builder(act)
+            .setTitle("Visitenkarte")
+            .setView(ScrollView(act).apply { addView(box) })
+            .setPositiveButton("Auf Tag", null)
+            .setNeutralButton("QR-Code", null)
+            .setNegativeButton("Abbrechen", null)
+            .create()
+        // Alle Felder geleert: gespeicherte Angaben löschen
+        dlg.setOnDismissListener { if (fields.all { (_, f) -> f.text.isBlank() }) prefs.edit().clear().apply() }
+        dlg.show()
+        // Eigene Listener, damit der Dialog bei fehlenden oder zu langen Angaben offen bleibt
+        fun ready(): Boolean {
+            if (name.text.isBlank()) {
+                name.error = "Bitte einen Namen eingeben"
+                name.requestFocus()
+                return false
+            }
+            prefs.edit().apply { fields.forEach { (k, f) -> putString(k, f.text.toString().trim()) } }.apply()
+            return true
+        }
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            if (ready()) {
+                if (adapter0?.isEnabled != true) {
+                    Toast.makeText(act, "NFC ist aus oder nicht vorhanden. Der QR-Code geht trotzdem.", Toast.LENGTH_LONG).show()
+                } else {
+                    startWrite(message(), over.isChecked)
+                    dlg.dismiss()
+                }
+            }
+        }
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            if (ready()) {
+                val m = QrCode.encode(card())
+                if (m == null) Toast.makeText(act, "Zu lang für den QR-Code, bitte Angaben kürzen", Toast.LENGTH_LONG).show()
+                else { dlg.dismiss(); showCardQr(name.text.toString().trim(), m) }
+            }
+        }
+    }
+
+    private fun showCardQr(name: String, m: Array<BooleanArray>) {
+        val dm = act.resources.displayMetrics
+        val img = android.widget.ImageView(act).apply {
+            setImageBitmap(qrBitmap(m, (minOf(dm.widthPixels, dm.heightPixels) * 0.7f).toInt()))
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            adjustViewBounds = true
+            setPadding(act.dp(8), act.dp(8), act.dp(8), act.dp(8))
+            contentDescription = "QR-Code der Visitenkarte"
+        }
+        val dlg = AlertDialog.Builder(act).setTitle(name).setView(img).setPositiveButton("Schließen", null).create()
+        // Nur dieses Fenster hell schalten, damit Kameras den Code gut lesen
+        dlg.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = 1f } }
+        dlg.show()
+    }
+
     private fun cancelWrite() {
         pendingWrite = null
         overwriteAllowed = false
@@ -139,10 +248,7 @@ class NfcTab(private val act: Activity) : Tab {
                     Toast.makeText(act, "Bitte etwas eingeben", Toast.LENGTH_SHORT).show()
                 } else try {
                     val msg = buildMsg(group.checkedRadioButtonId)
-                    overwriteAllowed = over.isChecked
-                    pendingWrite = msg
-                    writeBtn.text = "Schreibmodus abbrechen"
-                    status.text = "SCHREIBMODUS (${msg.byteArrayLength} Byte): Tag jetzt auflegen."
+                    startWrite(msg, over.isChecked)
                 } catch (e: Exception) {
                     Toast.makeText(act, "Ungültige Eingabe: ${e.message}", Toast.LENGTH_LONG).show()
                 }
@@ -225,7 +331,10 @@ class NfcTab(private val act: Activity) : Tab {
         orientation = LinearLayout.VERTICAL
         addView(status)
         addView(settingsBtn)
-        addView(writeBtn)
+        addView(LinearLayout(act).apply {
+            addView(writeBtn, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(cardBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        })
         addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> applyOrientation((r - l) > (b - t)) }
     }

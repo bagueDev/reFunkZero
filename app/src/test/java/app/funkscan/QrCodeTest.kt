@@ -23,7 +23,7 @@ class QrCodeTest {
     @Test fun dumpSamples() {
         val dir = File("build/qr"); dir.mkdirs()
         val samples = listOf(
-            "a", "http://192.168.188.86:8080/?t=4cmj4ddm", "http://10.0.0.5:8081/?t=abcdefgh",
+            VCard.build("Jörg Müller", "+4930123456", "joerg@example.org", "example.org", "Löt, Funk"), "a", "http://192.168.188.86:8080/?t=4cmj4ddm", "http://10.0.0.5:8081/?t=abcdefgh",
             "x".repeat(60), "Ümläut ß", "y".repeat(120), "z".repeat(170),
             (0 until 140).map { "abcdefghijklmnopqrstuvwxyz0123456789"[(it * 7 + it / 5) % 36] }.joinToString(""),
             (0 until 175).map { "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[(it * 11 + it / 3) % 36] }.joinToString(""),

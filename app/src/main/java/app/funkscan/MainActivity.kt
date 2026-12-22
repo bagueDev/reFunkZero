@@ -237,14 +237,8 @@ class MainActivity : Activity() {
             }
             val qr = url?.let { QrCode.encode(it) }
             val qrView = qr?.let { m ->
-                val q = 4
-                val n = m.size + 2 * q
-                val scale = maxOf(2, dp(if (land) 170 else 190) / n)
-                val px = IntArray(n * scale * n * scale) { Color.WHITE }
-                for (y in m.indices) for (x in m.indices) if (m[y][x])
-                    for (dy in 0 until scale) for (dx in 0 until scale) px[((y + q) * scale + dy) * n * scale + (x + q) * scale + dx] = Color.BLACK
-                val bmp = android.graphics.Bitmap.createBitmap(px, n * scale, n * scale, android.graphics.Bitmap.Config.ARGB_8888)
-                android.widget.ImageView(this).apply { setImageBitmap(bmp); setPadding(dp(6), dp(6), dp(6), dp(6)) } to (n * scale + dp(12))
+                val bmp = qrBitmap(m, dp(if (land) 170 else 190))
+                android.widget.ImageView(this).apply { setImageBitmap(bmp); setPadding(dp(6), dp(6), dp(6), dp(6)) } to (bmp.width + dp(12))
             }
             if (land) {
                 root.addView(left, LinearLayout.LayoutParams(0, -2, 1f))

@@ -76,6 +76,14 @@ funktioniert nur auf leere oder freigegebene NTAG-/Ultralight-Tags, nicht auf Ba
 Das Schreiben auf einen echten Tag ist mit dem Note 4 getestet.
 Wichtig: Jeder mit einem NFC-Handy kann den Text lesen, schreibe nichts Geheimes hinein.
 
+**Visitenkarte (ab 0.0.4):** „Visitenkarte …“ öffnet Felder für Name, Telefon, E-Mail,
+Webseite und Firma; nur der Name ist Pflicht. **Auf Tag** schreibt den Kontakt (vCard) auf
+einen NFC-Tag, **QR-Code** zeigt ihn auf dem Display. Unter den Feldern steht, auf welche
+Tags die Karte passt und ob sie für den QR-Code kurz genug ist (bis 180 Byte).
+Android bietet beim Lesen in der Regel an, den Kontakt zu speichern. iPhones öffnen Kontakte
+von NFC-Tags normalerweise nicht von selbst, dort hilft der QR-Code. Die Angaben bleiben auf
+dem Handy gespeichert; zum Löschen alle Felder leeren und den Dialog schließen. Wer den Tag oder Code liest, sieht alles, was darauf steht.
+
 **Warum nicht auf Bankkarten?** Eine Bank- oder Kreditkarte enthält einen geschützten
 Chip (Secure Element). Seine Daten lassen sich ohne die Schlüssel der Bank weder
 überschreiben noch umprogrammieren, und die App versucht es nicht. Wer eine
