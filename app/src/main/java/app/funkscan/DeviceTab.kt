@@ -2,6 +2,8 @@ package app.funkscan
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.admin.DevicePolicyManager
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -16,14 +18,17 @@ import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
+import java.util.Calendar
 import java.util.Locale
 
-/** Tab "Gerät": Akku (Ladestrom), Arbeitsspeicher, Speicher, Prozessor und System. Misst nur, solange er offen ist. */
+/** Tab "Gerät": Akku (Ladestrom), Arbeitsspeicher, Speicher, Prozessor, Sicherheits-Check und System. Misst nur, solange er offen ist. */
 class DeviceTab(private val act: Activity) : Tab {
     override val title = "Gerät"
 
@@ -69,6 +74,50 @@ class DeviceTab(private val act: Activity) : Tab {
     private val cpuInfo = body()
     private val sysInfo = body()
 
+    /** Zeile im Sicherheits-Check: Ampelfarbe plus Wort, Erklärung und Knopf zur passenden Android-Einstellung. */
+    private inner class CheckRow(vararg actions: String) {
+        private val name = TextView(act).apply { textSize = 15f; setTypeface(null, Typeface.BOLD) }
+        private val info = TextView(act).apply { textSize = 13f; setTextColor(Pal.sub) }
+        val view = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(act.dp(12), act.dp(4), act.dp(8), act.dp(4))
+            addView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; addView(name); addView(info) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Button(act).apply {
+                text = "Öffnen"
+                isAllCaps = false
+                textSize = 13f
+                setOnClickListener { openSettings(*actions) }
+            }, LinearLayout.LayoutParams(-2, -2))
+        }
+        fun set(r: SecurityCheck.Result) {
+            val t = "● ${r.title}: ${r.level.label}"
+            if (name.text.toString() != t) name.text = t
+            if (info.text.toString() != r.text) info.text = r.text
+            name.setTextColor(levelColor(r.level))
+        }
+    }
+
+    private fun levelColor(l: SecurityCheck.Level) = when (l) {
+        SecurityCheck.Level.OK -> if (Pal.dark) Color.rgb(0x66, 0xBB, 0x6A) else Color.rgb(0x2E, 0x7D, 0x32)
+        SecurityCheck.Level.WARN -> if (Pal.dark) Color.rgb(0xFF, 0xB7, 0x4D) else Color.rgb(0xB2, 0x5E, 0x00)
+        SecurityCheck.Level.RISK -> if (Pal.dark) Color.rgb(0xEF, 0x6C, 0x6C) else Color.rgb(0xC6, 0x28, 0x28)
+        SecurityCheck.Level.UNKNOWN -> Pal.hint
+    }
+
+    /** Öffnet die erste Einstellungsseite, die es auf diesem Handy gibt. Die App ändert selbst nichts. */
+    private fun openSettings(vararg actions: String) {
+        for (a in actions.toList() + Settings.ACTION_SETTINGS) {
+            try { act.startActivity(Intent(a)); return } catch (_: Exception) {}
+        }
+    }
+
+    private val secSum = body()
+    private val secPatch = CheckRow("android.settings.SYSTEM_UPDATE_SETTINGS", Settings.ACTION_DEVICE_INFO_SETTINGS)
+    private val secBt = CheckRow(Settings.ACTION_BLUETOOTH_SETTINGS)
+    private val secUsb = CheckRow(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+    private val secCrypt = CheckRow(Settings.ACTION_SECURITY_SETTINGS)
+
     override val view: View = ScrollView(act).apply {
         addView(LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
@@ -87,6 +136,9 @@ class DeviceTab(private val act: Activity) : Tab {
             addView(storInfo)
             addView(head("Prozessor"))
             addView(cpuInfo)
+            addView(head("Sicherheits-Check"))
+            addView(secSum)
+            for (r in listOf(secPatch, secBt, secUsb, secCrypt)) addView(r.view)
             addView(head("System"))
             addView(sysInfo)
             addView(View(act), LinearLayout.LayoutParams(-1, act.dp(24)))
@@ -128,6 +180,7 @@ class DeviceTab(private val act: Activity) : Tab {
         updateRam()
         updateStorage()
         updateCpu()
+        updateSecurity()
         updateSystem()
         val mb = 1048576L
         Live.setDevice(lPct, lStatus, lPlug, lMa, lW, lTemp, lRamFree / mb, lRamTot / mb, lIntFree / mb, lIntTot / mb, lCpu, currentHist)
@@ -241,6 +294,24 @@ class DeviceTab(private val act: Activity) : Tab {
         lCpu = mhz
         sb.append("Chip:    ${Build.HARDWARE}")
         cpuInfo.text = sb.toString().trimEnd()
+    }
+
+    private fun updateSecurity() {
+        val cal = Calendar.getInstance()
+        val y = cal.get(Calendar.YEAR)
+        val m = cal.get(Calendar.MONTH) + 1
+        val patch = Build.VERSION.SECURITY_PATCH
+        val bt = try { (act.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter?.isEnabled } catch (_: Exception) { null }
+        val usb = try { Settings.Global.getInt(act.contentResolver, Settings.Global.ADB_ENABLED, 0) != 0 } catch (_: Exception) { null }
+        val crypt = try { (act.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).storageEncryptionStatus } catch (_: Exception) { -1 }
+        val all = listOf(
+            secPatch to SecurityCheck.patch(patch, y, m),
+            secBt to SecurityCheck.bluetooth(bt, patch, y, m),
+            secUsb to SecurityCheck.usbDebugging(usb),
+            secCrypt to SecurityCheck.encryption(crypt)
+        )
+        for ((row, r) in all) row.set(r)
+        secSum.text = SecurityCheck.summary(all.map { it.second })
     }
 
     private fun updateSystem() {

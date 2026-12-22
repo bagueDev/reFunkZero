@@ -186,10 +186,12 @@ class MainActivity : Activity() {
         if (!WebShare.running) {
             b.setMessage(
                 "Zeigt die Messwerte live im Browser eines Computers im selben WLAN, mit Speichern als CSV oder JSON.\n" +
-                "Nur lesend, mit Zugangscode, unverschlüsselt (HTTP): nur im eigenen WLAN nutzen. Keine Koordinaten."
+                "Nur lesend, mit Zugangscode, keine Koordinaten.\n\n" +
+                "Achtung, unverschlüsselt (HTTP): Wer im selben WLAN mitliest, kann Zugangscode, Messwerte und ein freigegebenes Kamerabild sehen. " +
+                "Nur im eigenen WLAN nutzen, nie in fremden oder öffentlichen, und danach ausschalten."
             ).setPositiveButton("Einschalten") { _, _ ->
-                if (WebShare.start()) showWebDialog()
-                else Toast.makeText(this, "Server konnte nicht starten (Port belegt)", Toast.LENGTH_LONG).show()
+                val error = WebShare.start()
+                if (error == null) showWebDialog() else Toast.makeText(this, error, Toast.LENGTH_LONG).show()
             }.setNegativeButton("Abbrechen", null)
         } else {
             val url = WebShare.url()
@@ -198,7 +200,7 @@ class MainActivity : Activity() {
             left.addView(TextView(this).apply {
                 textSize = 14f
                 text = if (url != null) "Im Browser des Computers öffnen (selbes WLAN) oder QR-Code abfotografieren:\n$url"
-                else "Kein WLAN gefunden. Handy mit dem WLAN verbinden, dann hier erneut öffnen."
+                else "Gerade kein WLAN. Handy mit dem WLAN verbinden, einige Sekunden warten, dann hier erneut öffnen."
                 setTextIsSelectable(true)
             })
             if (url != null) left.addView(android.widget.Button(this).apply {
@@ -254,10 +256,23 @@ class MainActivity : Activity() {
         b.show()
     }
 
+    private fun runExport() {
+        val msg = try { Exporter.export(this) } catch (e: Exception) { "Export fehlgeschlagen: ${e.message}" }
+        AlertDialog.Builder(this).setTitle("Export").setMessage(msg).setPositiveButton("OK", null).show()
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         1 -> {
-            val msg = try { Exporter.export(this) } catch (e: Exception) { "Export fehlgeschlagen: ${e.message}" }
-            AlertDialog.Builder(this).setTitle("Export").setMessage(msg).setPositiveButton("OK", null).show()
+            if (Exporter.revealsPlace()) AlertDialog.Builder(this).setTitle("Export enthält Standorte")
+                .setMessage(
+                    "Die Dateien verraten, wo das Handy war: genaue GPS-Koordinaten, soweit vorhanden, sowie WLAN- und Zell-Kennungen, " +
+                    "die sich einem Ort zuordnen lassen.\n\n" +
+                    "Sie liegen meist im Ordner Download, den auch andere Apps mit Speicher-Berechtigung lesen können. " +
+                    "Nicht unbedacht weitergeben und nach dem Kopieren löschen."
+                )
+                .setPositiveButton("Exportieren") { _, _ -> runExport() }
+                .setNegativeButton("Abbrechen", null).show()
+            else runExport()
             true
         }
         2 -> {

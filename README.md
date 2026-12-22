@@ -43,7 +43,7 @@ Nicht wegwerfen. Weiterbauen.
 | **Netz** | Verbindungen je App, Verlauf, DNS-Log mit Sperrliste (lokaler VPN, wie ein Mini-Pi-hole) |
 | **IR** | Infrarot-Fernbedienung senden (falls das Handy eine IR-LED hat) |
 | **Sensor** | Magnetfeld-Detektor, Höhe/Luftdruck, IR-Kamera (findet IR-LEDs), Schallpegel und Frequenzbild, Lärmkarte, Stimmgerät (Note und Cent), Bewegungszähler (zählt Bewegungen im Kamerabild, speichert keine Bilder) |
-| **Gerät** | Akku mit Ladestrom in mA und Verlauf, Arbeitsspeicher, Speicher, Prozessortakt, Android- und Patchstand |
+| **Gerät** | Akku mit Ladestrom in mA und Verlauf, Arbeitsspeicher, Speicher, Prozessortakt, Android- und Patchstand, Sicherheits-Check (Patchstand, Bluetooth, USB-Debugging, Verschlüsselung) |
 
 Dazu: **CSV- und KML-Export**, helles und **dunkles Design**, Querformat-Layout und eine **Web-Ansicht**
 (kleiner Server in der App): Live-Daten im Browser des PCs im selben WLAN, per

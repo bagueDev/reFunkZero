@@ -18,8 +18,7 @@ object Exporter {
         return f.format(Date(ms))
     }
 
-    private fun csv(s: String): String =
-        if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+    private fun csv(s: String): String = Csv.field(s)
 
     private fun xml(s: String): String =
         s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
@@ -39,6 +38,9 @@ object Exporter {
         priv.mkdirs()
         return priv
     }
+
+    /** Ob der Export verrät, wo das Handy war: Koordinaten, oder WLAN-/Zell-Kennungen, die sich nachschlagen lassen. */
+    fun revealsPlace(): Boolean = LogStore.gps.isNotEmpty() || LogStore.wifi.isNotEmpty() || LogStore.cell.isNotEmpty() || LogStore.noise.any { it.pos != null }
 
     /** Schreibt WLAN-CSV, GPS-CSV und eine KML-Datei. Gibt eine Statusmeldung zurück. */
     fun export(ctx: Context): String {

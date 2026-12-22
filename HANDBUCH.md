@@ -181,6 +181,9 @@ Zeigt den Zustand des Handys selbst, aktualisiert alle 2 Sekunden, solange der T
 - **Arbeitsspeicher:** frei und belegt, ob Android gerade knapp an Speicher ist, und was die App selbst braucht.
 - **Speicher:** Platz im Gerät und, falls vorhanden, auf der SD-Karte.
 - **Prozessor:** Kerne und aktueller Takt je Kern (nur, wenn das System ihn freigibt).
+- **Sicherheits-Check:** bewertet Patchstand, Bluetooth, USB-Debugging und Verschlüsselung mit Gut, Achtung
+  oder Risiko, erklärt kurz warum, und „Öffnen“ führt zur passenden Android-Einstellung. Die App ändert dort
+  selbst nichts. Der Check liest nur Einstellungen; er sucht keine Lücken und kann keine schließen.
 - **System:** Android-Version, Sicherheits-Patchstand, Modell, Display und Laufzeit seit dem Start.
 
 Der Tab braucht keine Berechtigung und sendet nichts. Wie der Ladestrom gemeldet wird, hängt vom Hersteller
@@ -192,6 +195,12 @@ Menü oder Knopf **Export (CSV + KML)** schreibt die gesammelten Daten in eine
 Datei pro Bereich (CSV) und eine KML-Datei für Karten. **Achtung:** Exporte
 enthalten genaue GPS-Koordinaten und gehören nicht unbedacht ins Internet. Netz-
 und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
+
+Enthält der Export Standorte (Koordinaten, WLAN- oder Zell-Kennungen), fragt die App vorher nach. Die Dateien
+liegen meist im Ordner Download, den auch andere Apps mit Speicher-Berechtigung lesen können.
+
+Beginnt ein fremder Name (WLAN, App, Gerät) mit `=`, `+`, `-` oder `@`, steht im CSV ein `'` davor. So behandelt
+Excel oder LibreOffice ihn als Text und nicht als Formel.
 
 ## 5. Web-Ansicht
 
@@ -208,11 +217,15 @@ und DNS-Daten sind nur dabei, wenn du sie im Netz-Tab dafür freigibst.
    und **Kamerabild**. Antippen = freigeben/sperren.
 5. **Zuklappen:** Ein Klick auf die Überschrift einer Karte klappt sie zu oder auf, oben
    gibt es „Alle zuklappen“ und „Alle aufklappen“. Der Browser merkt sich den Zustand.
-5. **Ausschalten** beendet den Server und setzt die Freigaben zurück.
+6. **Ausschalten** beendet den Server und setzt die Freigaben zurück.
 
 Die Verbindung ist **unverschlüsselt** (HTTP, nur lokales Netz) und nur durch den
-Zugangscode geschützt. Nur in vertrauenswürdigen Netzen verwenden und danach
-ausschalten.
+Zugangscode geschützt. Wer im selben WLAN mitliest, kann Code, Messwerte und ein
+freigegebenes Kamerabild sehen. Nur im eigenen WLAN verwenden und danach ausschalten.
+
+Der Server ist nur über WLAN, Hotspot oder Netzwerkkabel erreichbar, nicht über Mobilfunk.
+Wechselt das Handy das WLAN, zieht er nach einigen Sekunden auf die neue Adresse um; der
+Code bleibt gleich. Nach 10 verschiedenen falschen Codes ist das Gerät eine Minute gesperrt.
 
 ## 6. Fehlersuche
 
@@ -223,10 +236,21 @@ ausschalten.
 | Kein GPS-Fix | Nach draußen gehen, Geduld (Kaltstart dauert Minuten) |
 | DNS-Log leer | VPN-Erlaubnis bestätigen; Apps mit eigenem DNS erscheinen nicht |
 | Web-Ansicht nicht erreichbar | Beide Geräte im selben WLAN? Adresse samt `?t=Code` verwenden |
+| Web-Ansicht meldet „Zu viele falsche Codes“ | Eine Minute warten, dann die Adresse aus der App neu öffnen |
 | Eine gesperrte Domain geht nach Freigabe weiter nicht | Android merkt sich die Absage kurz; etwas warten |
 | Layout nach Drehen falsch | Dialog neu öffnen |
 
-## 7. Grenzen und Haftung
+## 7. Sicherheit auf alten Handys
+
+Das größte Risiko ist meist das alte Android, nicht die App: Der Hersteller schließt neue Lücken nicht mehr.
+
+- Kein Banking, keine wichtigen Konten und kein normales Surfen auf dem alten Handy.
+- Am besten ins Gäste-WLAN. Für die Web-Ansicht muss der Computer dann auch dort sein.
+- Bluetooth und USB-Debugging nur bei Bedarf einschalten.
+- Die App nur von der [GitHub-Seite](https://github.com/bagueDev/reFunkZero/releases/latest) laden und die
+  Prüfsumme vergleichen. Sehr alte Android-Versionen erkennen manipulierte APKs nicht immer.
+
+## 8. Grenzen und Haftung
 
 Altes Handy, einfache Sensoren: Pegel, Höhe und Signalwerte sind Schätzungen. Die
 App ist ein Lernwerkzeug und dient nur für eigene Geräte und Netze. Fremde Geräte

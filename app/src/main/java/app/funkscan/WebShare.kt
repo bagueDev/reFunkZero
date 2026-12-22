@@ -1,98 +1,174 @@
 package app.funkscan
 
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.security.SecureRandom
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /**
  * Kleiner, rein lesender Webserver für die Web-Ansicht im Heim-WLAN (HTTP, kein HTTPS).
  * Nur mit Zugangscode in der Adresse erreichbar; aus, bis der Nutzer ihn einschaltet.
+ * Lauscht nur auf der WLAN-/Hotspot-Adresse, nicht im Mobilfunk. Grenzen für Anfragen: siehe [WebGuard].
  */
 object WebShare {
-    @Volatile private var server: ServerSocket? = null
+    /** Der laufende Server; nach stop() beendet sich seine Schleife, auch wenn sofort neu gestartet wird. */
+    private class Run { @Volatile var socket: ServerSocket? = null }
+
+    private const val CHECK_MS = 3000
+    private const val MAX_REQUEST_MS = 10_000L
+
+    @Volatile private var run: Run? = null
     @Volatile var token: String = ""
         private set
     @Volatile var port: Int = 0
         private set
-    private var pool = Executors.newFixedThreadPool(4) { r -> Thread(r).apply { isDaemon = true } }
+    /** Adresse, auf der gerade gelauscht wird; null, solange kein WLAN da ist. */
+    @Volatile private var boundIp: String? = null
+    private fun daemon(r: Runnable) = Thread(r).apply { isDaemon = true }
+    private val pool = ThreadPoolExecutor(8, 8, 30, TimeUnit.SECONDS, ArrayBlockingQueue(16), { r -> daemon(r) }).apply { allowCoreThreadTimeOut(true) }
+    private val watchdog = Executors.newSingleThreadScheduledExecutor { r -> daemon(r) }
+    private val slots = WebGuard.Slots(5)
+    private val lockout = WebGuard.Lockout()
 
-    val running get() = server != null
+    val running get() = run != null
 
-    fun start(): Boolean {
-        if (running) return true
+    /** Startet den Server. Ergebnis: null, wenn er läuft, sonst der Grund. */
+    fun start(): String? {
+        if (running) return null
+        val ip = lanAddress() ?: return "Kein WLAN gefunden. Erst mit dem WLAN verbinden oder den Hotspot einschalten."
         val chars = "abcdefghjkmnpqrstuvwxyz23456789" // ohne leicht verwechselbare Zeichen
         val rnd = SecureRandom()
         token = (1..8).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
-        for (p in 8080..8090) {
-            try {
-                val s = ServerSocket()
-                s.reuseAddress = true
-                s.bind(InetSocketAddress(p))
-                server = s
-                port = p
-                Live.on = true
-                Thread { acceptLoop(s) }.apply { isDaemon = true; name = "webshare" }.start()
-                return true
-            } catch (_: Exception) {
-            }
-        }
-        return false
+        lockout.clear()
+        val s = open(ip) ?: return "Server konnte nicht starten (Port belegt)."
+        val r = Run().apply { socket = s }
+        run = r
+        Live.on = true
+        daemon { acceptLoop(r) }.apply { name = "webshare" }.start()
+        return null
     }
 
     fun stop() {
+        val r = run
+        run = null
         Live.on = false
         Live.shareNet = false
         Live.shareCam = false
         Live.clearAll()
-        try { server?.close() } catch (_: Exception) {}
-        server = null
+        try { r?.socket?.close() } catch (_: Exception) {}
+        boundIp = null
     }
 
-    /** Erste private IPv4-Adresse des Handys (WLAN oder Hotspot), sonst null. */
-    fun localIp(): String? = try {
+    /** Private IPv4-Adresse im WLAN, Hotspot oder Kabelnetz, sonst null. Mobilfunk und VPN zählen nicht. */
+    private fun lanAddress(): InetAddress? = try {
         NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback }
+            .filter { it.isUp && !it.isLoopback && WebGuard.isLanInterface(it.name) }
             .flatMap { it.inetAddresses.toList() }
             .filterIsInstance<Inet4Address>()
-            .firstOrNull { it.isSiteLocalAddress }?.hostAddress
+            .firstOrNull { it.isSiteLocalAddress }
     } catch (_: Exception) { null }
 
-    fun url(): String? = localIp()?.let { "http://$it:$port/?t=$token" }
+    fun url(): String? = boundIp?.let { "http://$it:$port/?t=$token" }
 
-    private fun acceptLoop(s: ServerSocket) {
-        while (!s.isClosed) {
+    /** Bindet an genau diese Adresse, möglichst an den bisherigen Port. */
+    private fun open(ip: InetAddress): ServerSocket? {
+        for (p in (listOf(port) + (8080..8090)).filter { it != 0 }.distinct()) {
+            val s = ServerSocket()
             try {
-                val c = s.accept()
-                pool.execute { handle(c) }
+                s.reuseAddress = true
+                s.bind(InetSocketAddress(ip, p))
+                s.soTimeout = CHECK_MS
+                port = p
+                boundIp = ip.hostAddress
+                return s
             } catch (_: Exception) {
-                if (s.isClosed) return
+                try { s.close() } catch (_: Exception) {}
+            }
+        }
+        return null
+    }
+
+    private fun acceptLoop(r: Run) {
+        var checked = System.nanoTime()
+        while (run === r) {
+            val s = r.socket
+            if (s == null) {
+                try { Thread.sleep(CHECK_MS.toLong()) } catch (_: InterruptedException) { return }
+            } else {
+                try {
+                    accept(s.accept())
+                } catch (_: SocketTimeoutException) {
+                } catch (_: Exception) {
+                    if (run !== r) return
+                    try { Thread.sleep(200) } catch (_: InterruptedException) { return } // z. B. zu viele offene Dateien
+                }
+            }
+            if (System.nanoTime() - checked >= CHECK_MS * 1_000_000L) {
+                checked = System.nanoTime()
+                followAddress(r)
             }
         }
     }
 
-    private fun handle(c: Socket) {
-        c.use {
-            try {
+    /** WLAN gewechselt oder neue Adresse bekommen: alten Socket schließen, an die neue Adresse binden. Der Code bleibt. */
+    private fun followAddress(r: Run) {
+        val ip = lanAddress()
+        if (r.socket != null && ip?.hostAddress == boundIp) return
+        try { r.socket?.close() } catch (_: Exception) {}
+        r.socket = null
+        if (run !== r) return
+        boundIp = null
+        val s = ip?.let { open(it) } ?: return
+        r.socket = s
+        if (run !== r) { // inzwischen ausgeschaltet
+            try { s.close() } catch (_: Exception) {}
+            if (run == null) boundIp = null
+        }
+    }
+
+    private fun accept(c: Socket) {
+        val host = c.inetAddress?.hostAddress ?: ""
+        if (!slots.take(host)) { try { c.close() } catch (_: Exception) {}; return }
+        try {
+            pool.execute { try { handle(c, host) } finally { slots.release(host) } }
+        } catch (_: RejectedExecutionException) {
+            slots.release(host)
+            try { c.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun handle(c: Socket, host: String) {
+        // Gesamtzeit begrenzen: soTimeout gilt nur je Lesevorgang, und beim Senden gar nicht.
+        val kill = watchdog.schedule({ try { c.close() } catch (_: Exception) {} }, MAX_REQUEST_MS, TimeUnit.MILLISECONDS)
+        try {
+            c.use {
                 c.soTimeout = 3000
-                val input = c.getInputStream().bufferedReader(Charsets.ISO_8859_1)
-                val line = input.readLine() ?: return
-                if (line.length > 2048) return
-                var n = 0
-                while (n++ < 60) { val h = input.readLine() ?: break; if (h.isEmpty()) break }
+                val out = c.getOutputStream()
+                val line = WebGuard.readRequestLine(c.getInputStream().buffered())
+                if (line == null) { reply(out, 400, "text/plain", "Ungueltige Anfrage"); return }
                 val parts = line.split(' ')
                 val method = parts.getOrNull(0) ?: ""
                 val target = parts.getOrNull(1) ?: "/"
                 val path = target.substringBefore('?')
                 val query = target.substringAfter('?', "")
                 val given = query.split('&').firstOrNull { it.startsWith("t=") }?.substring(2) ?: ""
-                val out = c.getOutputStream()
+                val now = System.nanoTime() / 1_000_000
                 when {
                     method != "GET" -> reply(out, 405, "text/plain", "Nur GET")
-                    !same(given, token) -> reply(out, 403, "text/plain; charset=utf-8", "Zugangscode fehlt oder falsch. Adresse in der App unter Menü > Web-Ansicht ablesen.")
+                    lockout.locked(host, now) -> reply(out, 429, "text/plain; charset=utf-8", "Zu viele falsche Codes. Eine Minute warten.")
+                    !same(given, token) -> {
+                        lockout.wrong(host, given, now)
+                        reply(out, 403, "text/plain; charset=utf-8", "Zugangscode fehlt oder falsch. Adresse in der App unter Menü > Web-Ansicht ablesen.")
+                    }
                     path == "/" -> reply(out, 200, "text/html; charset=utf-8", PAGE)
                     path == "/api" -> reply(out, 200, "application/json; charset=utf-8", Live.json())
                     path == "/cam" -> {
@@ -102,8 +178,10 @@ object WebShare {
                     }
                     else -> reply(out, 404, "text/plain", "Nicht gefunden")
                 }
-            } catch (_: Exception) {
             }
+        } catch (_: Exception) {
+        } finally {
+            kill.cancel(false)
         }
     }
 
@@ -118,7 +196,9 @@ object WebShare {
 
     private fun replyBytes(out: java.io.OutputStream, code: Int, type: String, bytes: ByteArray) {
         val head = "HTTP/1.1 $code ${if (code == 200) "OK" else "Fehler"}\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\n" +
-            "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n"
+            "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n" +
+            "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; " +
+            "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\nConnection: close\r\n\r\n"
         out.write(head.toByteArray(Charsets.ISO_8859_1))
         out.write(bytes)
         out.flush()
@@ -229,7 +309,7 @@ function camv(d,now,share){var k=document.getElementById('ck'),c=document.getEle
 var LAST=null;
 function save(name,text,type,ext){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([type=='text/csv'?'\ufeff'+text:text],{type:type+';charset=utf-8'}));
  a.download='refunkzero_'+name+'_'+new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+ext;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
-function cq(x){if(typeof x=='number')return String(x);return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}
+function cq(x){if(typeof x=='number')return String(x);return '"'+String(x==null?'':x).replace(/(^|[;,\t\r\n])([\s"]*)([=+\-@])/g,function(m,a,b,c){return a+b+"'"+c}).replace(/"/g,'""')+'"'}
 function rowsOf(h,list){return [h.join(',')].concat(list.map(function(r){return r.map(cq).join(',')})).join('\r\n')}
 function csv(k){var d=LAST&&LAST[k];if(!d){alert('Noch keine Daten für diese Karte. Auf dem Handy den passenden Tab öffnen.');return}var t;
  if(k=='wifi')t=rowsOf(['ssid','frequenz_mhz','kanal','pegel_dbm'],d.nets.map(function(x){return [x.s,x.f,x.c,x.l]}));
